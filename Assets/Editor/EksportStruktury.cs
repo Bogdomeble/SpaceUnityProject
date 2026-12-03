@@ -2,26 +2,82 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public static class EksportStruktury
 {
-    [MenuItem("Tools/Eksportuj Strukture do Schowka")]
-    public static void Eksportuj()
+    [MenuItem("Tools/Eksportuj Caly Projekt do Schowka")]
+    public static void EksportujCalyProjekt()
     {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        {
+            return;
+        }
+
+        string pierwotnaScena = SceneManager.GetActiveScene().path;
         StringBuilder sb = new StringBuilder();
 
-        // 1. Sceny w Build Settings / Build Profiles
-        sb.AppendLine("=== BUILD SCENES ===");
-        EditorBuildSettingsScene[] sceny = EditorBuildSettings.scenes;
-        for (int i = 0; i < sceny.Length; i++)
-        {
-            sb.AppendLine($"[{i}] {(sceny[i].enabled ? "ON " : "OFF")} {sceny[i].path}");
-        }
-        sb.AppendLine();
+        // 1. Lista scen w Build Settings
+        WypiszBuildScenes(sb);
 
-        // 2. Aktywna scena
+        // 2. Zbior wszystkich scen (Build Settings + ewentualne inne w Assets/Scenes)
+        List<string> sciezkiScen = new List<string>();
+        HashSet<string> dodaneSciezki = new HashSet<string>();
+
+        foreach (EditorBuildSettingsScene bs in EditorBuildSettings.scenes)
+        {
+            if (!string.IsNullOrEmpty(bs.path) && File.Exists(bs.path) && dodaneSciezki.Add(bs.path))
+            {
+                sciezkiScen.Add(bs.path);
+            }
+        }
+
+        if (AssetDatabase.IsValidFolder("Assets/Scenes"))
+        {
+            string[] guidyScen = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes" });
+            foreach (string guid in guidyScen)
+            {
+                string sciezka = AssetDatabase.GUIDToAssetPath(guid);
+                if (File.Exists(sciezka) && dodaneSciezki.Add(sciezka))
+                {
+                    sciezkiScen.Add(sciezka);
+                }
+            }
+        }
+
+        // 3. Przejscie po wszystkich scenach bez przeklikiwania recznego
+        for (int i = 0; i < sciezkiScen.Count; i++)
+        {
+            Scene scena = EditorSceneManager.OpenScene(sciezkiScen[i], OpenSceneMode.Single);
+            sb.AppendLine($"=== SCENA: {scena.name} ({scena.path}) ===");
+            GameObject[] rooty = scena.GetRootGameObjects();
+            for (int r = 0; r < rooty.Length; r++)
+            {
+                WypiszObiekt(rooty[r], 0, sb);
+            }
+            sb.AppendLine();
+        }
+
+        // 4. Prefaby wypisane tylko RAZ na koncu
+        WypiszPrefaby(sb);
+
+        // 5. Powrot do pierwotnej sceny
+        if (!string.IsNullOrEmpty(pierwotnaScena) && File.Exists(pierwotnaScena))
+        {
+            EditorSceneManager.OpenScene(pierwotnaScena, OpenSceneMode.Single);
+        }
+
+        ZapiszISkopiuj(sb.ToString());
+    }
+
+    [MenuItem("Tools/Eksportuj Tylko Aktywna Scene do Schowka")]
+    public static void EksportujAktywnaScene()
+    {
+        StringBuilder sb = new StringBuilder();
+        WypiszBuildScenes(sb);
+
         Scene aktywnaScena = SceneManager.GetActiveScene();
         sb.AppendLine($"=== AKTYWNA SCENA: {aktywnaScena.name} ({aktywnaScena.path}) ===");
         GameObject[] rooty = aktywnaScena.GetRootGameObjects();
@@ -31,7 +87,23 @@ public static class EksportStruktury
         }
         sb.AppendLine();
 
-        // 3. Prefaby z wlasnymi skryptami lub aktualnie zaznaczone w Project
+        WypiszPrefaby(sb);
+        ZapiszISkopiuj(sb.ToString());
+    }
+
+    static void WypiszBuildScenes(StringBuilder sb)
+    {
+        sb.AppendLine("=== BUILD SCENES ===");
+        EditorBuildSettingsScene[] sceny = EditorBuildSettings.scenes;
+        for (int i = 0; i < sceny.Length; i++)
+        {
+            sb.AppendLine($"[{i}] {(sceny[i].enabled ? "ON " : "OFF")} {sceny[i].path}");
+        }
+        sb.AppendLine();
+    }
+
+    static void WypiszPrefaby(StringBuilder sb)
+    {
         sb.AppendLine("=== PREFABY Z WLASNYMI SKRYPTAMI / ZAZNACZONE ===");
         HashSet<string> zaznaczoneSciezki = new HashSet<string>();
         foreach (Object obj in Selection.objects)
@@ -57,8 +129,10 @@ public static class EksportStruktury
                 sb.AppendLine();
             }
         }
+    }
 
-        string wynik = sb.ToString();
+    static void ZapiszISkopiuj(string wynik)
+    {
         EditorGUIUtility.systemCopyBuffer = wynik;
 
         string sciezkaPliku = Path.Combine(
@@ -67,7 +141,7 @@ public static class EksportStruktury
         );
         File.WriteAllText(sciezkaPliku, wynik, Encoding.UTF8);
 
-        Debug.Log($"Gotowe! Struktura skopiowana do schowka (Ctrl+V) i zapisana w: {sciezkaPliku}");
+        Debug.Log($"Gotowe! Calosc skopiowana do schowka (Ctrl+V) i zapisana w: {sciezkaPliku}");
     }
 
     static bool MaWlasnySkrypt(GameObject root)

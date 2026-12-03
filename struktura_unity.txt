@@ -6,7 +6,204 @@
 [4] ON  Assets/Scenes/Platforma2.unity
 [5] ON  Assets/Scenes/Platforma3.unity
 
-=== AKTYWNA SCENA: TheEnd (Assets/Scenes/TheEnd.unity) ===
+=== SCENA: Menu (Assets/Scenes/Menu.unity) ===
+- Main Camera [Tag:MainCamera]
+    * Transform (localPos:(0.00, 1.00, -10.00))
+    * Camera
+    * AudioListener
+    * UniversalAdditionalCameraData
+- Directional Light
+    * Transform (localPos:(0.00, 3.00, 0.00))
+    * Light
+    * UniversalAdditionalLightData
+- Canvas [Layer:UI] [Scale:(0.62, 0.62, 0.62)]
+    * Transform (localPos:(538.33, 379.17, 0.00))
+    * Canvas
+    * CanvasScaler
+    * GraphicRaycaster
+  - Panel [Layer:UI]
+      * CanvasRenderer
+      * Image
+    - RawImage [Layer:UI] [Scale:(1.40, 1.40, 1.40)]
+        * CanvasRenderer
+        * RawImage
+    - Button [Layer:UI]
+        * CanvasRenderer
+        * Image
+        * Button
+      - Text (TMP) [Layer:UI]
+          * CanvasRenderer
+          * TextMeshProUGUI
+    - Button [Layer:UI]
+        * CanvasRenderer
+        * Image
+        * Button
+      - Text (TMP) [Layer:UI]
+          * CanvasRenderer
+          * TextMeshProUGUI
+    - Button [Layer:UI]
+        * CanvasRenderer
+        * Image
+        * Button
+      - Text (TMP) [Layer:UI]
+          * CanvasRenderer
+          * TextMeshProUGUI
+- EventSystem
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * EventSystem
+    * InputSystemUIInputModule
+- ZarzadcaSceny
+    * Transform (localPos:(153.59, 300.08, 0.00))
+    * SManager:
+
+=== SCENA: Platforma1 (Assets/Scenes/Platforma1.unity) ===
+- Main Camera [Tag:MainCamera]
+    * Transform (localPos:(0.00, 1.00, -10.00))
+    * Camera
+    * AudioListener
+    * UniversalAdditionalCameraData
+- Directional Light
+    * Transform (localPos:(0.00, 3.00, 0.00))
+    * Light
+    * UniversalAdditionalLightData
+- GenerujPlatforme1
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * GeneratorPodloza:
+        kameraGlowne = Main Camera (Camera)
+        punktStartowy = StartPoint (Transform)
+        prefabKafelka = NaszKafelek1 (KafelekPlatformy)
+        prefabyKafelkow = []
+        predkoscRuchu = 36
+        maksPredkoscRuchu = 60
+        liczbaWstepnychKafelkow = 15
+        kafelkiBezPrzeszkod = 3
+        coIleBezpiecznyKafelek = 6
+        progWynikuDoZmianySceny = 1000
+        nazwaKolejnejSceny = "Platforma2"
+        nazwaPoziomu = "POZIOM 1"
+        dynamiczneFOV = True
+        bazoweFOV = 60
+        maksDodatkoweFOV = 12
+        wlaczWstrzasKamery = True
+- StartPoint
+    * Transform (localPos:(0.00, -2.00, -20.00))
+- Gracz
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * Rigidbody (Gravity:False, Kinematic:False)
+    * Gracz:
+        predkoscPozioma = 9
+        predkoscPionowa = 7
+        predkoscPrzodTyl = 6
+        plynnoscRuchu = 12
+        grawitacjaLotu = 1,5
+        ograniczRuch = True
+        zakresX = (-3.80, 3.80)
+        zakresY = (0.40, 5.50)
+        zakresZ = (-4.00, 6.00)
+        modelStatku = StarSparrow8 (Transform)
+        maksPrzechylBoczny = 25
+        maksPrzechylPionowy = 15
+        predkoscPrzechylu = 8
+        prefabPocisku = Pocisk (GameObject)
+        punktStrzalu = PunktStrzalu (Transform)
+        czasMiedzyStrzalami = 0,25
+        odstepPodwojnegoStrzalu = 0,6
+        wizualizacjaTarczy = None
+        zrodloAudio = Gracz (AudioSource)
+        dzwiekStrzalu = None
+        dzwiekKolizji = None
+        dzwiekTarczy = None
+    * BoxCollider (Solid)
+    * AudioSource
+  - StarSparrow8 [Scale:(0.25, 0.25, 0.25)]
+      * MeshFilter
+      * MeshRenderer
+    - Collider
+      - Collider1
+          * CapsuleCollider (Solid)
+      - Collider2
+          * CapsuleCollider (Solid)
+      - Collider3
+          * CapsuleCollider (Solid)
+      - Collider4
+          * BoxCollider (Solid)
+      - Collider5
+          * BoxCollider (Solid)
+      - Collider6
+          * BoxCollider (Solid)
+      - Collider7
+          * BoxCollider (Solid)
+      - Collider8
+          * BoxCollider (Solid)
+      - Collider9 [Scale:(1.64, 1.64, 1.64)]
+          * CapsuleCollider (Solid)
+      - Collider10 [Scale:(0.79, 0.79, 0.79)]
+          * SphereCollider (Solid)
+      - Collider11 [Scale:(0.55, 0.55, 0.55)]
+          * CapsuleCollider (Solid)
+      - Collider12 [Scale:(0.55, 0.55, 0.55)]
+          * CapsuleCollider (Solid)
+      - Collider13 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+      - Collider14 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+      - Collider15 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+      - Collider16 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+      - Collider17 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+      - Collider18 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+      - Collider19 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+      - Collider20 [Scale:(1.38, 1.38, 1.38)]
+          * BoxCollider (Solid)
+  - PunktStrzalu
+      * Transform (localPos:(0.00, 0.00, 1.50))
+- 9. G223 Creatures
+    * Transform (localPos:(-50.00, 50.00, 0.00))
+    * AudioSource
+
+=== SCENA: Instrukcja (Assets/Scenes/Instrukcja.unity) ===
+- Main Camera [Tag:MainCamera]
+    * Transform (localPos:(0.00, 1.00, -10.00))
+    * Camera
+    * AudioListener
+- Directional Light
+    * Transform (localPos:(0.00, 3.00, 0.00))
+    * Light
+    * UniversalAdditionalLightData
+- Canvas [Layer:UI] [Scale:(0.63, 0.63, 0.63)]
+    * Transform (localPos:(538.33, 379.17, 0.00))
+    * Canvas
+    * CanvasScaler
+    * GraphicRaycaster
+  - Panel [Layer:UI]
+      * CanvasRenderer
+      * Image
+    - Text (TMP) [Layer:UI]
+        * CanvasRenderer
+        * TextMeshProUGUI
+    - Text (TMP) [Layer:UI]
+        * CanvasRenderer
+        * TextMeshProUGUI
+    - Button [Layer:UI]
+        * CanvasRenderer
+        * Image
+        * Button
+      - Text (TMP) [Layer:UI]
+          * CanvasRenderer
+          * TextMeshProUGUI
+- EventSystem
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * EventSystem
+    * InputSystemUIInputModule
+- ZarzadcaSceny
+    * Transform (localPos:(503.17, 330.11, 0.00))
+    * SManager:
+
+=== SCENA: TheEnd (Assets/Scenes/TheEnd.unity) ===
 - Main Camera [Tag:MainCamera]
     * Transform (localPos:(0.00, 1.00, -10.00))
     * Camera
@@ -19,8 +216,8 @@
 - Global Volume
     * Transform (localPos:(0.00, 0.00, 0.00))
     * Volume
-- Canvas [Layer:UI] [Scale:(0.70, 0.70, 0.70)]
-    * Transform (localPos:(538.33, 468.17, 0.00))
+- Canvas [Layer:UI] [Scale:(0.63, 0.63, 0.63)]
+    * Transform (localPos:(538.33, 379.17, 0.00))
     * Canvas
     * CanvasScaler
     * GraphicRaycaster
@@ -52,8 +249,262 @@
     * Transform (localPos:(440.00, 267.62, 0.00))
     * TheEnd:
 
+=== SCENA: Platforma2 (Assets/Scenes/Platforma2.unity) ===
+- Main Camera [Tag:MainCamera]
+    * Transform (localPos:(0.00, 1.00, -10.00))
+    * Camera
+    * AudioListener
+    * UniversalAdditionalCameraData
+- Directional Light
+    * Transform (localPos:(0.00, 3.00, 0.00))
+    * Light
+    * UniversalAdditionalLightData
+- GenerujPlatforme2
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * GeneratorPodloza:
+        kameraGlowne = Main Camera (Camera)
+        punktStartowy = StartPoint (Transform)
+        prefabKafelka = NaszKafelek2 (KafelekPlatformy)
+        prefabyKafelkow = []
+        predkoscRuchu = 44
+        maksPredkoscRuchu = 70
+        liczbaWstepnychKafelkow = 15
+        kafelkiBezPrzeszkod = 3
+        coIleBezpiecznyKafelek = 6
+        progWynikuDoZmianySceny = 1000
+        nazwaKolejnejSceny = "Platforma3"
+        nazwaPoziomu = "POZIOM 2"
+        dynamiczneFOV = True
+        bazoweFOV = 60
+        maksDodatkoweFOV = 12
+        wlaczWstrzasKamery = True
+- StartPoint
+    * Transform (localPos:(0.00, -2.00, -30.00))
+- Gracz
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * Rigidbody (Gravity:False, Kinematic:False)
+    * Gracz:
+        predkoscPozioma = 9
+        predkoscPionowa = 7
+        predkoscPrzodTyl = 6
+        plynnoscRuchu = 12
+        grawitacjaLotu = 1,5
+        ograniczRuch = True
+        zakresX = (-3.80, 3.80)
+        zakresY = (0.40, 5.50)
+        zakresZ = (-4.00, 6.00)
+        modelStatku = StarSparrow30 (Transform)
+        maksPrzechylBoczny = 25
+        maksPrzechylPionowy = 15
+        predkoscPrzechylu = 8
+        prefabPocisku = Pocisk (GameObject)
+        punktStrzalu = PunktStrzalu (Transform)
+        czasMiedzyStrzalami = 0,25
+        odstepPodwojnegoStrzalu = 0,6
+        wizualizacjaTarczy = None
+        zrodloAudio = Gracz (AudioSource)
+        dzwiekStrzalu = None
+        dzwiekKolizji = None
+        dzwiekTarczy = None
+    * BoxCollider (Solid)
+    * AudioSource
+  - StarSparrow30 [Scale:(0.25, 0.25, 0.25)]
+      * MeshFilter
+      * MeshRenderer
+    - Collider
+      - Collider1
+          * CapsuleCollider (Solid)
+      - Collider2
+          * CapsuleCollider (Solid)
+      - Collider3
+          * CapsuleCollider (Solid)
+      - Collider4
+          * BoxCollider (Solid)
+      - Collider5 [Scale:(0.38, 0.38, 0.38)]
+          * CapsuleCollider (Solid)
+      - Collider6 [Scale:(0.38, 0.38, 0.38)]
+          * CapsuleCollider (Solid)
+      - Collider7 [Scale:(0.82, 0.82, 0.82)]
+          * CapsuleCollider (Solid)
+      - Collider8 [Scale:(0.95, 0.95, 0.95)]
+          * CapsuleCollider (Solid)
+      - Collider9 [Scale:(0.95, 0.95, 0.95)]
+          * CapsuleCollider (Solid)
+      - Collider10 [Scale:(0.82, 0.82, 0.82)]
+          * CapsuleCollider (Solid)
+      - Collider11 [Scale:(0.61, 0.61, 0.61)]
+          * BoxCollider (Solid)
+      - Collider12 [Scale:(0.61, 0.61, 0.61)]
+          * BoxCollider (Solid)
+      - Collider13 [Scale:(0.86, 0.86, 0.86)]
+          * CapsuleCollider (Solid)
+      - Collider14 [Scale:(0.86, 0.86, 0.86)]
+          * CapsuleCollider (Solid)
+      - Collider15
+          * BoxCollider (Solid)
+      - Collider16
+          * BoxCollider (Solid)
+      - Collider17
+          * BoxCollider (Solid)
+      - Collider18
+          * BoxCollider (Solid)
+      - Collider19
+          * BoxCollider (Solid)
+      - Collider20
+          * BoxCollider (Solid)
+      - Collider21 [Scale:(0.74, 0.74, 0.74)]
+          * SphereCollider (Solid)
+      - Collider22 [Scale:(1.50, 1.50, 1.50)]
+          * CapsuleCollider (Solid)
+      - Collider23 [Scale:(1.50, 1.50, 1.50)]
+          * CapsuleCollider (Solid)
+      - Collider24 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+      - Collider25 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+      - Collider26 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+      - Collider27 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+      - Collider28 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+      - Collider29 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+      - Collider30 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+      - Collider31 [Scale:(0.58, 0.58, 0.58)]
+          * BoxCollider (Solid)
+  - PunktStrzalu
+      * Transform (localPos:(0.00, 0.00, 1.50))
+- 4. Moon's Basement
+    * Transform (localPos:(50.00, 50.00, 0.00))
+    * AudioSource
+
+=== SCENA: Platforma3 (Assets/Scenes/Platforma3.unity) ===
+- Main Camera [Tag:MainCamera]
+    * Transform (localPos:(0.00, 1.00, -10.00))
+    * Camera
+    * AudioListener
+    * UniversalAdditionalCameraData
+- Directional Light
+    * Transform (localPos:(0.00, 3.00, 0.00))
+    * Light
+    * UniversalAdditionalLightData
+- GenerujPlatforme3
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * GeneratorPodloza:
+        kameraGlowne = Main Camera (Camera)
+        punktStartowy = StartPoint (Transform)
+        prefabKafelka = NaszKafelek3 (KafelekPlatformy)
+        prefabyKafelkow = []
+        predkoscRuchu = 52
+        maksPredkoscRuchu = 80
+        liczbaWstepnychKafelkow = 15
+        kafelkiBezPrzeszkod = 3
+        coIleBezpiecznyKafelek = 6
+        progWynikuDoZmianySceny = 1000
+        nazwaKolejnejSceny = "TheEnd"
+        nazwaPoziomu = "POZIOM 3"
+        dynamiczneFOV = True
+        bazoweFOV = 60
+        maksDodatkoweFOV = 12
+        wlaczWstrzasKamery = True
+- StartPoint
+    * Transform (localPos:(0.00, -2.00, -30.00))
+- Gracz
+    * Transform (localPos:(0.00, 0.00, 0.00))
+    * Rigidbody (Gravity:False, Kinematic:False)
+    * Gracz:
+        predkoscPozioma = 9
+        predkoscPionowa = 7
+        predkoscPrzodTyl = 6
+        plynnoscRuchu = 12
+        grawitacjaLotu = 1,5
+        ograniczRuch = True
+        zakresX = (-3.80, 3.80)
+        zakresY = (0.40, 5.50)
+        zakresZ = (-4.00, 6.00)
+        modelStatku = StarSparrow15 (Transform)
+        maksPrzechylBoczny = 25
+        maksPrzechylPionowy = 15
+        predkoscPrzechylu = 8
+        prefabPocisku = Pocisk (GameObject)
+        punktStrzalu = PunktStrzalu (Transform)
+        czasMiedzyStrzalami = 0,25
+        odstepPodwojnegoStrzalu = 0,6
+        wizualizacjaTarczy = None
+        zrodloAudio = Gracz (AudioSource)
+        dzwiekStrzalu = None
+        dzwiekKolizji = None
+        dzwiekTarczy = None
+    * BoxCollider (Solid)
+    * AudioSource
+  - StarSparrow15 [Scale:(0.25, 0.25, 0.25)]
+      * MeshFilter
+      * MeshRenderer
+    - Collider
+      - Collider1
+          * CapsuleCollider (Solid)
+      - Collider2
+          * CapsuleCollider (Solid)
+      - Collider3
+          * CapsuleCollider (Solid)
+      - Collider4
+          * BoxCollider (Solid)
+      - Collider5 [Scale:(0.60, 0.60, 0.60)]
+          * CapsuleCollider (Solid)
+      - Collider6 [Scale:(0.60, 0.60, 0.60)]
+          * CapsuleCollider (Solid)
+      - Collider7 [Scale:(0.60, 0.60, 0.60)]
+          * CapsuleCollider (Solid)
+      - Collider8 [Scale:(0.60, 0.60, 0.60)]
+          * CapsuleCollider (Solid)
+      - Collider9 [Scale:(0.73, 0.73, 0.73)]
+          * SphereCollider (Solid)
+      - Collider10 [Scale:(0.42, 0.42, 0.42)]
+          * CapsuleCollider (Solid)
+      - Collider11 [Scale:(0.42, 0.42, 0.42)]
+          * CapsuleCollider (Solid)
+      - Collider12 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider13 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider14 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider15 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider16 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider17 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider18 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider19 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider20 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider21 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider22 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider23 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider24 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider25 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider26 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+      - Collider27 [Scale:(0.79, 0.79, 0.79)]
+          * BoxCollider (Solid)
+  - PunktStrzalu
+      * Transform (localPos:(0.00, 0.00, 1.50))
+- 10. Inside A Blackhole
+    * Transform (localPos:(50.00, 50.00, 0.00))
+    * AudioSource
+
 === PREFABY Z WLASNYMI SKRYPTAMI / ZAZNACZONE ===
---- PREFAB: Assets/Scenes/NaszKafelek1.prefab ---
+--- PREFAB: Assets/Prefabs/NaszKafelek1.prefab ---
 - NaszKafelek1
     * Transform (localPos:(0.00, 0.00, 0.00))
     * KafelekPlatformy:
@@ -71,7 +522,7 @@
         maksMonetNaKafelku = 2
         minDekoracji = 1
         maxDekoracji = 3
-  - Cube [Tag:Finish] [Scale:(9.08, 0.45, 40.00)]
+  - Cube [Scale:(9.08, 0.45, 40.00)]
       * MeshFilter
       * MeshRenderer
       * BoxCollider (Solid)
@@ -130,7 +581,7 @@
           predkoscObrotu = 150
           zakresX = 3,2
 
---- PREFAB: Assets/Scenes/NaszKafelek2.prefab ---
+--- PREFAB: Assets/Prefabs/NaszKafelek2.prefab ---
 - NaszKafelek2
     * Transform (localPos:(0.00, 0.00, 0.00))
     * KafelekPlatformy:
@@ -148,47 +599,12 @@
         maksMonetNaKafelku = 2
         minDekoracji = 1
         maxDekoracji = 3
-  - NaszKafelek2
-      * KafelekPlatformy:
-          punktStartowy = StartPoint (Transform)
-          punktKoncowy = EndPoint (Transform)
-          przeszkody = [4: Przeszkoda1 (GameObject), Przeszkoda2 (GameObject), Przeszkoda3 (GameObject), Przeszkoda3 (GameObject)]
-          celeZniszczalne = []
-          monety = []
-          powerUpy = []
-          dekoracjeBoczne = []
-          szansaNaPrzeszkode = 0,85
-          szansaNaCelZniszczalny = 0,7
-          szansaNaMonete = 0,45
-          szansaNaPowerUp = 0,12
-          maksMonetNaKafelku = 2
-          minDekoracji = 1
-          maxDekoracji = 3
-    - Cube [Scale:(9.08, 0.45, 40.00)]
-        * MeshFilter
-        * MeshRenderer
-        * BoxCollider (Solid)
-    - Przeszkoda1 [Scale:(1.00, 1.00, 1.08)]
-      - Cube [Tag:Finish] [Scale:(7.50, 14.53, 1.85)]
-          * MeshFilter
-          * MeshRenderer
-          * BoxCollider (Solid DISABLED)
-          * MeshCollider (Solid)
-    - Przeszkoda2
-      - Cube [Scale:(9.08, 0.45, 40.00)]
-          * MeshFilter
-          * MeshRenderer
-          * BoxCollider (Solid)
-    - Przeszkoda3
-      - Cube [Tag:Finish] [Scale:(1.00, 13.75, 1.00)]
-          * MeshFilter
-          * MeshRenderer
-          * BoxCollider (Solid DISABLED)
-          * MeshCollider (Solid)
-    - StartPoint
-    - EndPoint
+  - Cube [Scale:(8.24, 0.90, 40.00)]
+      * MeshFilter
+      * MeshRenderer
+      * BoxCollider (Solid)
   - Przeszkoda1 [Scale:(1.00, 1.00, 1.08)]
-    - Cube [Tag:Finish] [Scale:(2.50, 2.83, 1.85)]
+    - Cube [Tag:Finish] [Scale:(1.29, 2.08, 1.85)]
         * MeshFilter
         * MeshRenderer
         * BoxCollider (Solid DISABLED)
@@ -200,7 +616,7 @@
         * BoxCollider (Solid DISABLED)
         * MeshCollider (Solid)
   - Przeszkoda3
-    - SP_Mountain02 [Scale:(0.42, 0.78, 1.00)]
+    - SP_Mountain02 [Tag:Finish] [Scale:(0.42, 0.78, 1.00)]
         * MeshFilter
         * MeshRenderer
         * MeshCollider (Solid)
@@ -211,16 +627,16 @@
       * MeshRenderer
       * BoxCollider (Solid)
       * ZniszczalnaPrzeszkoda:
-          punktyZaZniszczenie = 50
-          maxHp = 1
+          punktyZaZniszczenie = 100
+          maxHp = 2
           predkoscRuchu = 2,5
           zasiegRuchu = 2,5
-          zasiegRuchuY = 0
+          zasiegRuchuY = 0,8
           losowaPozycjaStartowa = True
           efektZniszczenia = None
           efektTrafienia = None
           dzwiekZniszczenia = None
-          kolorBlyskuTrafienia = RGBA(1.000, 1.000, 1.000, 1.000)
+          kolorBlyskuTrafienia = RGBA(0.000, 0.105, 0.799, 1.000)
   - Moneta [Scale:(0.90, 0.15, 0.90)]
       * MeshFilter
       * MeshRenderer
@@ -654,7 +1070,7 @@
         * MeshFilter
         * MeshRenderer
 
---- PREFAB: Assets/Scenes/NaszKafelek3.prefab ---
+--- PREFAB: Assets/Prefabs/NaszKafelek3.prefab ---
 - NaszKafelek3
     * Transform (localPos:(0.00, 0.00, 0.00))
     * KafelekPlatformy:
@@ -707,11 +1123,11 @@
       * MeshRenderer
       * BoxCollider (Solid)
       * ZniszczalnaPrzeszkoda:
-          punktyZaZniszczenie = 50
-          maxHp = 1
-          predkoscRuchu = 2,5
+          punktyZaZniszczenie = 150
+          maxHp = 3
+          predkoscRuchu = 3,2
           zasiegRuchu = 2,5
-          zasiegRuchuY = 0
+          zasiegRuchuY = 1,2
           losowaPozycjaStartowa = True
           efektZniszczenia = None
           efektTrafienia = None
@@ -726,7 +1142,7 @@
           predkoscObrotu = 150
           zakresX = 3,2
 
---- PREFAB: Assets/Scenes/Pocisk.prefab ---
+--- PREFAB: Assets/Prefabs/Pocisk.prefab ---
 - Pocisk [Scale:(0.30, 0.30, 0.80)]
     * Transform (localPos:(0.00, 0.00, 0.00))
     * MeshFilter
