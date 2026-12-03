@@ -51,14 +51,15 @@ public class Moneta : MonoBehaviour
         if (los < szansaPodwojnePunkty)
         {
             przyznanePunkty = punkty * 2;
-            gracz.AktywujEfektPodwojnychPunktow(1.4f);
+            gracz.AktywujEfektPodwojnychPunktow(1.6f);
 
             if (GeneratorPodloza.instancja != null)
             {
                 GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
-                    "2X PUNKTY! (+" + przyznanePunkty + ")",
+                    "PODWOJNE PUNKTY! (+" + przyznanePunkty + ")",
                     new Color(1f, 0.85f, 0.2f),
-                    true
+                    true,
+                    TypIkonyBonusu.DwaX
                 );
             }
         }
@@ -71,7 +72,9 @@ public class Moneta : MonoBehaviour
                 GeneratorPodloza.instancja.AktywujZwolnienie(czasZwolnienia);
                 GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
                     "ZWOLNIENIE 50% (" + czasZwolnienia.ToString("0") + "s)!",
-                    new Color(0.55f, 0.85f, 1f)
+                    new Color(0.55f, 0.85f, 1f),
+                    false,
+                    TypIkonyBonusu.Klepsydra
                 );
             }
         }
@@ -83,7 +86,9 @@ public class Moneta : MonoBehaviour
             {
                 GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
                     "BANKA OCHRONNA (" + czasBanki.ToString("0") + "s)!",
-                    new Color(0.35f, 1f, 0.9f)
+                    new Color(0.35f, 1f, 0.9f),
+                    false,
+                    TypIkonyBonusu.Banka
                 );
             }
         }

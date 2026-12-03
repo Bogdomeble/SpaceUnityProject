@@ -13,6 +13,10 @@ public class KafelekPlatformy : MonoBehaviour
     public GameObject[] powerUpy;
     public GameObject[] dekoracjeBoczne;
 
+    [Header("Odbicie lustrzane (urozmaicenie poziomow)")]
+    public bool pozwalajNaOdbicieLustrzane = true;
+    [Range(0f, 1f)] public float szansaNaOdbicieLustrzane = 0.5f;
+
     [Header("Szanse i limity")]
     [Range(0f, 1f)] public float szansaNaPrzeszkode = 0.85f;
     [Range(0f, 1f)] public float szansaNaCelZniszczalny = 0.7f;
@@ -23,6 +27,69 @@ public class KafelekPlatformy : MonoBehaviour
     public int maxDekoracji = 3;
 
     int ostatniIndeksPrzeszkody = -1;
+    bool bazaZapisana = false;
+    readonly Dictionary<Transform, (Vector3 pos, Quaternion rot)> bazoweTransformy =
+        new Dictionary<Transform, (Vector3 pos, Quaternion rot)>();
+
+    void Awake()
+    {
+        ZapiszBazeTransformow();
+    }
+
+    void ZapiszBazeTransformow()
+    {
+        if (bazaZapisana) return;
+        bazaZapisana = true;
+
+        ZapiszTablice(przeszkody);
+        ZapiszTablice(dekoracjeBoczne);
+    }
+
+    void ZapiszTablice(GameObject[] obiekty)
+    {
+        if (obiekty == null) return;
+
+        for (int i = 0; i < obiekty.Length; i++)
+        {
+            if (obiekty[i] == null) continue;
+            Transform[] wszystkie = obiekty[i].GetComponentsInChildren<Transform>(true);
+            for (int j = 0; j < wszystkie.Length; j++)
+            {
+                Transform t = wszystkie[j];
+                if (!bazoweTransformy.ContainsKey(t))
+                {
+                    bazoweTransformy[t] = (t.localPosition, t.localRotation);
+                }
+            }
+        }
+    }
+
+    void ZastosujOdbicie(GameObject[] obiekty, bool odbij)
+    {
+        if (obiekty == null) return;
+
+        for (int i = 0; i < obiekty.Length; i++)
+        {
+            if (obiekty[i] == null) continue;
+            Transform[] wszystkie = obiekty[i].GetComponentsInChildren<Transform>(true);
+            for (int j = 0; j < wszystkie.Length; j++)
+            {
+                Transform t = wszystkie[j];
+                if (!bazoweTransformy.TryGetValue(t, out var baza)) continue;
+
+                if (odbij)
+                {
+                    t.localPosition = new Vector3(-baza.pos.x, baza.pos.y, baza.pos.z);
+                    t.localRotation = new Quaternion(baza.rot.x, -baza.rot.y, -baza.rot.z, baza.rot.w);
+                }
+                else
+                {
+                    t.localPosition = baza.pos;
+                    t.localRotation = baza.rot;
+                }
+            }
+        }
+    }
 
     public void AktywujLosowaPrzeszkode()
     {
@@ -31,7 +98,13 @@ public class KafelekPlatformy : MonoBehaviour
 
     public void AktywujLosowaPrzeszkode(float trudnosc, bool bezpiecznyKafelek, bool generujElementy = true)
     {
+        ZapiszBazeTransformow();
         DezaktywujWszystkiePrzeszkody();
+
+        bool odbicieLustrzane = pozwalajNaOdbicieLustrzane && Random.value < szansaNaOdbicieLustrzane;
+        ZastosujOdbicie(przeszkody, odbicieLustrzane);
+        ZastosujOdbicie(dekoracjeBoczne, odbicieLustrzane);
+
         AktywujLosoweDekoracje();
 
         if (!generujElementy)

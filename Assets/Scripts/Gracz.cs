@@ -33,7 +33,7 @@ public class Gracz : MonoBehaviour
     public float czasMiedzyStrzalami = 0.25f;
     public float odstepPodwojnegoStrzalu = 0.6f;
 
-    [Header("Aury bonusow i audio")]
+    [Header("Symbole bonusow i audio")]
     public GameObject wizualizacjaTarczy;
     public AudioSource zrodloAudio;
     public AudioClip dzwiekStrzalu;
@@ -44,8 +44,8 @@ public class Gracz : MonoBehaviour
     Vector3 pozycjaStartowa;
     Quaternion bazowaRotacjaModelu = Quaternion.identity;
 
-    GameObject auraZwolnienia;
-    GameObject auraPodwojnychPunktow;
+    GameObject symbolKlepsydry;
+    GameObject symbol2X;
     Vector3 bazowaSkalaTarczy = new Vector3(2.8f, 2.0f, 3.0f);
 
     float czasNastepnegoStrzalu = 0f;
@@ -89,7 +89,7 @@ public class Gracz : MonoBehaviour
 
         if (wizualizacjaTarczy == null)
         {
-            wizualizacjaTarczy = UtworzAure("BankaOchronna", new Color(0.25f, 0.9f, 1f, 0.26f), bazowaSkalaTarczy);
+            wizualizacjaTarczy = UtworzBanke(bazowaSkalaTarczy);
         }
         else
         {
@@ -97,27 +97,28 @@ public class Gracz : MonoBehaviour
             wizualizacjaTarczy.SetActive(false);
         }
 
-        auraZwolnienia = UtworzAure("AuraZwolnienia", new Color(0.4f, 0.7f, 1f, 0.22f), new Vector3(3.3f, 0.35f, 3.3f));
-        auraPodwojnychPunktow = UtworzAure("Aura2X", new Color(1f, 0.82f, 0.15f, 0.32f), new Vector3(2.5f, 1.7f, 2.7f));
+        symbolKlepsydry = EfektyBonusow.StworzSymbolKlepsydry(transform);
+        symbol2X = EfektyBonusow.StworzSymbol2X(transform);
     }
 
-    GameObject UtworzAure(string nazwa, Color kolor, Vector3 skala)
+    GameObject UtworzBanke(Vector3 skala)
     {
-        GameObject aura = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        aura.name = nazwa;
-        aura.transform.SetParent(transform, false);
-        aura.transform.localPosition = Vector3.zero;
-        aura.transform.localScale = skala;
+        GameObject banka = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        banka.name = "BankaOchronna";
+        banka.transform.SetParent(transform, false);
+        banka.transform.localPosition = Vector3.zero;
+        banka.transform.localScale = skala;
 
-        Collider col = aura.GetComponent<Collider>();
+        Collider col = banka.GetComponent<Collider>();
         if (col != null) Destroy(col);
 
-        MeshRenderer renderer = aura.GetComponent<MeshRenderer>();
+        MeshRenderer renderer = banka.GetComponent<MeshRenderer>();
         if (renderer != null)
         {
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
+            Color kolor = new Color(0.25f, 0.9f, 1f, 0.26f);
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader != null)
             {
@@ -144,8 +145,8 @@ public class Gracz : MonoBehaviour
             }
         }
 
-        aura.SetActive(false);
-        return aura;
+        banka.SetActive(false);
+        return banka;
     }
 
     public float PozostalyCzasTarczy()
@@ -167,7 +168,7 @@ public class Gracz : MonoBehaviour
         OdtworzDzwiek(dzwiekTarczy, 0.75f);
     }
 
-    public void AktywujEfektPodwojnychPunktow(float czasTrwania = 1.4f)
+    public void AktywujEfektPodwojnychPunktow(float czasTrwania = 1.6f)
     {
         czasEfektu2X = Mathf.Max(czasEfektu2X, czasTrwania);
         EfektyBonusow.StworzRozblysk(transform.position, new Color(1f, 0.85f, 0.15f), 30, 8f, 0.4f);
@@ -254,7 +255,6 @@ public class Gracz : MonoBehaviour
             bool tarczaAktywna = czasTarczy > 0f || czasNiesmiertelnosci > 0f;
             bool widoczna = tarczaAktywna;
 
-            // Ostrzegawcze migotanie przez ostatnie 2 sekundy trwania banki
             if (czasTarczy > 0f && czasTarczy < 2f)
             {
                 widoczna = Mathf.Sin(Time.time * 22f) > 0f;
@@ -270,27 +270,32 @@ public class Gracz : MonoBehaviour
             }
         }
 
-        if (auraZwolnienia != null)
+        bool aktywnaKlepsydra = czasEfektuZwolnienia > 0f;
+        bool aktywne2X = czasEfektu2X > 0f;
+
+        if (symbolKlepsydry != null)
         {
-            bool aktywna = czasEfektuZwolnienia > 0f;
-            auraZwolnienia.SetActive(aktywna);
-            if (aktywna)
+            symbolKlepsydry.SetActive(aktywnaKlepsydra);
+            if (aktywnaKlepsydra)
             {
-                float puls = 1f + Mathf.Sin(Time.time * 3f) * 0.06f;
-                auraZwolnienia.transform.localScale = new Vector3(3.3f * puls, 0.35f, 3.3f * puls);
-                auraZwolnienia.transform.Rotate(Vector3.up, -80f * Time.deltaTime, Space.Self);
+                float xOffset = aktywne2X ? -0.95f : 0f;
+                float unoszenie = Mathf.Sin(Time.time * 3.5f) * 0.12f;
+                symbolKlepsydry.transform.localPosition = new Vector3(xOffset, 1.55f + unoszenie, 0f);
+                symbolKlepsydry.transform.localRotation = Quaternion.Euler(0f, Time.time * 95f, Mathf.Sin(Time.time * 2.5f) * 12f);
             }
         }
 
-        if (auraPodwojnychPunktow != null)
+        if (symbol2X != null)
         {
-            bool aktywna = czasEfektu2X > 0f;
-            auraPodwojnychPunktow.SetActive(aktywna);
-            if (aktywna)
+            symbol2X.SetActive(aktywne2X);
+            if (aktywne2X)
             {
-                float puls = 1f + Mathf.Sin(Time.time * 14f) * 0.1f;
-                auraPodwojnychPunktow.transform.localScale = new Vector3(2.5f, 1.7f, 2.7f) * puls;
-                auraPodwojnychPunktow.transform.Rotate(Vector3.up, 140f * Time.deltaTime, Space.Self);
+                float xOffset = aktywnaKlepsydra ? 0.95f : 0f;
+                float unoszenie = Mathf.Sin(Time.time * 5f) * 0.14f;
+                float puls = 1f + Mathf.Sin(Time.time * 12f) * 0.08f;
+                symbol2X.transform.localPosition = new Vector3(xOffset, 1.55f + unoszenie, 0f);
+                symbol2X.transform.localScale = Vector3.one * puls;
+                symbol2X.transform.localRotation = Quaternion.Euler(0f, Mathf.Sin(Time.time * 4f) * 18f, 0f);
             }
         }
     }
@@ -438,7 +443,12 @@ public class Gracz : MonoBehaviour
 
             EfektyBonusow.StworzRozblysk(transform.position, new Color(0.35f, 0.95f, 1f), 32, 9f, 0.45f);
             GeneratorPodloza.instancja.WstrzasKamery(0.25f, 0.25f);
-            GeneratorPodloza.instancja.PokazPowiadomienieBonusu("BANKA POCHLONELA UDERZENIE!", new Color(0.35f, 0.9f, 1f));
+            GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
+                "BANKA POCHLONELA UDERZENIE!",
+                new Color(0.35f, 0.9f, 1f),
+                false,
+                TypIkonyBonusu.Banka
+            );
             OdtworzDzwiek(dzwiekTarczy, 0.8f);
             return;
         }

@@ -61,6 +61,7 @@ public class GeneratorPodloza : MonoBehaviour
     float czasBlysku2X = 0f;
     string tekstPowiadomieniaBonusu = "";
     Color kolorPowiadomieniaBonusu = Color.white;
+    TypIkonyBonusu ikonaPowiadomieniaBonusu = TypIkonyBonusu.Brak;
     float czasPowiadomieniaBonusu = 0f;
 
     Vector3 bazowaPozycjaKamery;
@@ -105,10 +106,11 @@ public class GeneratorPodloza : MonoBehaviour
         pozostalyCzasZwolnienia = Mathf.Max(pozostalyCzasZwolnienia, docelowyCzas);
     }
 
-    public void PokazPowiadomienieBonusu(string tekst, Color kolor, bool zlotyBlyskEkranu = false)
+    public void PokazPowiadomienieBonusu(string tekst, Color kolor, bool zlotyBlyskEkranu = false, TypIkonyBonusu ikona = TypIkonyBonusu.Brak)
     {
         tekstPowiadomieniaBonusu = tekst;
         kolorPowiadomieniaBonusu = kolor;
+        ikonaPowiadomieniaBonusu = ikona;
         czasPowiadomieniaBonusu = 2.2f;
 
         if (zlotyBlyskEkranu)
@@ -509,7 +511,7 @@ public class GeneratorPodloza : MonoBehaviour
         {
             stylPaska = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 16,
+                fontSize = 18,
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleLeft
             };
@@ -556,11 +558,21 @@ public class GeneratorPodloza : MonoBehaviour
         return tex;
     }
 
+    static Texture2D PobierzIkoneBonusu(TypIkonyBonusu typ)
+    {
+        switch (typ)
+        {
+            case TypIkonyBonusu.DwaX: return EfektyBonusow.Ikona2X();
+            case TypIkonyBonusu.Klepsydra: return EfektyBonusow.IkonaKlepsydry();
+            case TypIkonyBonusu.Banka: return EfektyBonusow.IkonaBanki();
+            default: return null;
+        }
+    }
+
     void OnGUI()
     {
         PrzygotujStyleHud();
 
-        // Pelnoekranowe efekty winiety (spowolnienie / blysk 2X)
         if (!graSkonczona && graRozpoczeta)
         {
             if (silaWinietyZwolnienia > 0.01f)
@@ -605,19 +617,19 @@ public class GeneratorPodloza : MonoBehaviour
 
         if (czasTarczy > 0f)
         {
-            GUI.DrawTexture(new Rect(24f, yStatus, 360f, 36f), tloHud);
+            GUI.DrawTexture(new Rect(24f, yStatus, 260f, 40f), tloHud);
+            GUI.DrawTexture(new Rect(34f, yStatus + 6f, 28f, 28f), EfektyBonusow.IkonaBanki());
             stylPaska.normal.textColor = new Color(0.35f, 1f, 0.9f);
-            GUI.Label(new Rect(44f, yStatus, 320f, 36f),
-                "BANKA OCHRONNA: " + czasTarczy.ToString("0.0") + " s", stylPaska);
-            yStatus += 42f;
+            GUI.Label(new Rect(72f, yStatus, 200f, 40f), czasTarczy.ToString("0.0") + " s", stylPaska);
+            yStatus += 46f;
         }
 
         if (pozostalyCzasZwolnienia > 0f)
         {
-            GUI.DrawTexture(new Rect(24f, yStatus, 360f, 36f), tloHud);
+            GUI.DrawTexture(new Rect(24f, yStatus, 260f, 40f), tloHud);
+            GUI.DrawTexture(new Rect(34f, yStatus + 6f, 28f, 28f), EfektyBonusow.IkonaKlepsydry());
             stylPaska.normal.textColor = new Color(0.55f, 0.85f, 1f);
-            GUI.Label(new Rect(44f, yStatus, 320f, 36f),
-                "ZWOLNIENIE 50%: " + pozostalyCzasZwolnienia.ToString("0.0") + " s", stylPaska);
+            GUI.Label(new Rect(72f, yStatus, 200f, 40f), pozostalyCzasZwolnienia.ToString("0.0") + " s  (-50%)", stylPaska);
         }
 
         stylPaska.normal.textColor = new Color(0.85f, 0.92f, 1f);
@@ -647,9 +659,20 @@ public class GeneratorPodloza : MonoBehaviour
             float szerBonusu = 480f;
             float xBonusu = (wirtualnaSzerokosc - szerBonusu) * 0.5f;
             float yBonusu = (czasBaneraPoziomu > 0f ? 98f : 28f) - uniesienie;
-            GUI.DrawTexture(new Rect(xBonusu, yBonusu, szerBonusu, 48f), tloHud);
+            GUI.DrawTexture(new Rect(xBonusu, yBonusu, szerBonusu, 52f), tloHud);
+
+            Texture2D ikona = PobierzIkoneBonusu(ikonaPowiadomieniaBonusu);
+            float xTekstu = xBonusu;
+            float szerTekstu = szerBonusu;
+            if (ikona != null)
+            {
+                GUI.DrawTexture(new Rect(xBonusu + 16f, yBonusu + 8f, 36f, 36f), ikona);
+                xTekstu += 42f;
+                szerTekstu -= 42f;
+            }
+
             stylBonusu.normal.textColor = new Color(kolorPowiadomieniaBonusu.r, kolorPowiadomieniaBonusu.g, kolorPowiadomieniaBonusu.b, alfaBonusu);
-            GUI.Label(new Rect(xBonusu, yBonusu, szerBonusu, 48f), tekstPowiadomieniaBonusu, stylBonusu);
+            GUI.Label(new Rect(xTekstu, yBonusu, szerTekstu, 52f), tekstPowiadomieniaBonusu, stylBonusu);
             GUI.color = Color.white;
         }
 
