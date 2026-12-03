@@ -1,31 +1,72 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class GeneratorPodloza : MonoBehaviour
 {
+    [Header("Podstawowe referencje")]
     public Camera kameraGlowne;
-    public Transform punktStartowy;                 // Punkt, od ktorego rozpocznie sie generowanie naszego podloza
-    public KafelekPlatformy prefabKafelka;
-    public float predkoscRuchu = 40;
-    public int liczbaWstepnychKafelkow = 15;       // Ile kafelkow ma byc wygenerowanych na starcie naszej gry
-    public int kafelkiBezPrzeszkod = 3;            // Ile pierwszych kafelkow ma byc bez przeszkod
+    public Transform punktStartowy;                 // Punkt, od ktorego rozpocznie sie generowanie podloza
+    public KafelekPlatformy prefabKafelka;          // Fallback, gdy tablica prefabyKafelkow jest pusta
+    public KafelekPlatformy[] prefabyKafelkow;      // Rozne warianty kafelkow do losowania z puli
 
-    List<KafelekPlatformy> wygenerowaneKafelki = new List<KafelekPlatformy>();
-    int indeksKafelkaDoAktywacji = -1;
+    [Header("Parametry toru i trudnosci")]
+    public float predkoscRuchu = 40f;
+    public float maksPredkoscRuchu = 75f;
+    public int liczbaWstepnychKafelkow = 15;       // Ile kafelkow ma byc aktywnych na starcie
+    public int kafelkiBezPrzeszkod = 3;            // Ile pierwszych kafelkow na starcie jest bez przeszkod
+    [Tooltip("Co ile kafelkow generowac bezpieczny odcinek z monetami (0 = wylaczone)")]
+    public int coIleBezpiecznyKafelek = 6;
 
-    [HideInInspector]                             //Zmienna musi byc publiczna, ale nie chcemy zeby podczas projektowania gry przypadkiem zmienic ja w Inspectorze UNITY
+    [Header("Automatyczna zmiana sceny")]
+    public int progWynikuDoZmianySceny = 1000;
+    public string nazwaKolejnejSceny;
+    public string nazwaPoziomu = "POZIOM 1";
+
+    [Header("Efekty kamery")]
+    public bool dynamiczneFOV = true;
+    public float bazoweFOV = 60f;
+    public float maksDodatkoweFOV = 12f;
+    public bool wlaczWstrzasKamery = true;
+
+    readonly List<KafelekPlatformy> wygenerowaneKafelki = new List<KafelekPlatformy>();
+    readonly List<KafelekPlatformy> pulaNieaktywnych = new List<KafelekPlatformy>();
+
+    [HideInInspector]
     public bool graSkonczona = false;
     static bool graRozpoczeta = false;
-    static float sumaWynikow = 0;
-    float wynik = 0;
-    float bonusowePunkty = 0;
+    static float sumaWynikow = 0f;
+
+    float wynik = 0f;
+    float bonusowePunkty = 0f;
     public static GeneratorPodloza instancja;
+
+    bool scenaJuzZmieniona = false;
+    bool przejscieDoKoncaRozpoczete = false;
+    bool poprzednioGraSkonczona = false;
+    float czasZakonczeniaGry = -1f;
+    int licznikWygenerowanychKafelkow = 0;
+
+    float czasBaneraPoziomu = 0f;
+    bool banerPokazany = false;
+
+    Vector3 bazowaPozycjaKamery;
+    bool pozycjaKameryZapisana = false;
+    float pozostalyWstrzas = 0f;
+    float silaWstrzasu = 0f;
+    bool aktywnyWstrzas = false;
+
+    Texture2D tloHud;
+    Texture2D tloPaska;
+    Texture2D wypelnieniePaska;
+    GUIStyle stylWyniku;
+    GUIStyle stylPodpowiedzi;
+    GUIStyle stylTytulu;
+    GUIStyle stylOpisu;
+    GUIStyle stylPaska;
 
     public static void ResetujStanGry()
     {
-        sumaWynikow = 0;
+        sumaWynikow = 0f;
         graRozpoczeta = false;
     }
 
@@ -42,111 +83,287 @@ public class GeneratorPodloza : MonoBehaviour
         }
     }
 
-    [Header("Automatyczna zmiana")]
-    public int progWynikuDoZmianySceny = 1000;          
-    public string nazwaKolejnejSceny;                   
-    bool scenaJuzZmieniona = false;
-    bool przejscieDoKoncaRozpoczete = false;
+    public void WstrzasKamery(float sila = 0.2f, float czas = 0.2f)
+    {
+        if (!wlaczWstrzasKamery || kameraGlowne == null)
+        {
+            return;
+        }
 
-    Texture2D tloHud;
-    GUIStyle stylWyniku;
-    GUIStyle stylPodpowiedzi;
-    GUIStyle stylTytulu;
-    GUIStyle stylOpisu;
+        silaWstrzasu = Mathf.Max(silaWstrzasu, sila);
+        pozostalyWstrzas = Mathf.Max(pozostalyWstrzas, czas);
+        aktywnyWstrzas = true;
+    }
 
     void Start()
     {
         instancja = this;
 
+        if (kameraGlowne != null)
+        {
+            bazowaPozycjaKamery = kameraGlowne.transform.localPosition;
+            pozycjaKameryZapisana = true;
+            if (dynamiczneFOV)
+            {
+                kameraGlowne.fieldOfView = bazoweFOV;
+            }
+        }
+
+        PrzygotujPuleKafelkow();
+        WygenerujStartowyTor();
+
+        if (graRozpoczeta)
+        {
+            czasBaneraPoziomu = 2.5f;
+            banerPokazany = true;
+        }
+    }
+
+    void PrzygotujPuleKafelkow()
+    {
+        List<KafelekPlatformy> warianty = new List<KafelekPlatformy>();
+
+        if (prefabyKafelkow != null)
+        {
+            for (int i = 0; i < prefabyKafelkow.Length; i++)
+            {
+                if (prefabyKafelkow[i] != null)
+                {
+                    warianty.Add(prefabyKafelkow[i]);
+                }
+            }
+        }
+
+        if (warianty.Count == 0 && prefabKafelka != null)
+        {
+            warianty.Add(prefabKafelka);
+        }
+
+        if (warianty.Count == 0)
+        {
+            Debug.LogError("GeneratorPodloza: Brak przypisanych prefabow kafelkow!");
+            return;
+        }
+
+        int rozmiarPuli = liczbaWstepnychKafelkow + Mathf.Max(2, warianty.Count * 2);
+
+        for (int i = 0; i < rozmiarPuli; i++)
+        {
+            KafelekPlatformy wzor = warianty[i % warianty.Count];
+            KafelekPlatformy kafelek = Instantiate(wzor, transform);
+            kafelek.DezaktywujWszystkiePrzeszkody();
+            kafelek.gameObject.SetActive(false);
+            pulaNieaktywnych.Add(kafelek);
+        }
+    }
+
+    void WygenerujStartowyTor()
+    {
+        if (pulaNieaktywnych.Count == 0 || punktStartowy == null)
+        {
+            return;
+        }
+
         Vector3 pozycjaGenerowania = punktStartowy.position;
-        int tymczasoweKafelkiBezPrzeszkod = kafelkiBezPrzeszkod;
+        int tymczasoweBezPrzeszkod = kafelkiBezPrzeszkod;
 
         for (int i = 0; i < liczbaWstepnychKafelkow; i++)
         {
-            pozycjaGenerowania -= prefabKafelka.punktStartowy.localPosition;
-            KafelekPlatformy kafelek = Instantiate(prefabKafelka, pozycjaGenerowania, Quaternion.identity);
-
-            if (tymczasoweKafelkiBezPrzeszkod > 0)
+            KafelekPlatformy kafelek = PobierzLosowyKafelekZPuli();
+            if (kafelek == null)
             {
-                kafelek.DezaktywujWszystkiePrzeszkody();
-                tymczasoweKafelkiBezPrzeszkod--;
+                break;
+            }
+
+            kafelek.transform.position = pozycjaGenerowania - kafelek.punktStartowy.localPosition;
+            kafelek.transform.rotation = Quaternion.identity;
+            kafelek.gameObject.SetActive(true);
+
+            if (tymczasoweBezPrzeszkod > 0)
+            {
+                kafelek.AktywujLosowaPrzeszkode(0f, true, false);
+                tymczasoweBezPrzeszkod--;
             }
             else
             {
-                kafelek.AktywujLosowaPrzeszkode();
+                float trudnosc = (float)i / Mathf.Max(1, liczbaWstepnychKafelkow) * 0.25f;
+                kafelek.AktywujLosowaPrzeszkode(trudnosc, false, true);
             }
 
             pozycjaGenerowania = kafelek.punktKoncowy.position;
-            kafelek.transform.SetParent(transform);
             wygenerowaneKafelki.Add(kafelek);
+            licznikWygenerowanychKafelkow++;
         }
+    }
+
+    KafelekPlatformy PobierzLosowyKafelekZPuli()
+    {
+        if (pulaNieaktywnych.Count == 0)
+        {
+            return null;
+        }
+
+        int losowyIndeks = Random.Range(0, pulaNieaktywnych.Count);
+        KafelekPlatformy wybrany = pulaNieaktywnych[losowyIndeks];
+        pulaNieaktywnych.RemoveAt(losowyIndeks);
+        return wybrany;
     }
 
     void Update()
     {
+        if (graSkonczona && !poprzednioGraSkonczona)
+        {
+            poprzednioGraSkonczona = true;
+            czasZakonczeniaGry = Time.unscaledTime;
+            WstrzasKamery(0.35f, 0.35f);
+        }
+
         if (!graSkonczona && graRozpoczeta)
         {
-            transform.Translate(
-                -wygenerowaneKafelki[0].transform.forward *                //wektor kierunku pierwszego kafelka
-                Time.deltaTime * (predkoscRuchu + (wynik / 500)),        //czas od ostatniej klatki (umozliwia plynny ruch niezaleznie od FPS)
-                Space.World                                                 //predkosc, ktora rosnie wraz z wynikiem = wiekszy wynik, tym szybciej obiekt sie porusza
-            );
+            if (!banerPokazany)
+            {
+                banerPokazany = true;
+                czasBaneraPoziomu = 2.5f;
+            }
+
+            float aktualnaPredkosc = Mathf.Min(maksPredkoscRuchu, predkoscRuchu + (wynik / 500f));
+
+            if (wygenerowaneKafelki.Count > 0)
+            {
+                transform.Translate(
+                    -wygenerowaneKafelki[0].transform.forward * Time.deltaTime * aktualnaPredkosc,
+                    Space.World
+                );
+            }
 
             wynik += Time.deltaTime * predkoscRuchu;
 
+            if (dynamiczneFOV && kameraGlowne != null)
+            {
+                float procentPrzyspieszenia = Mathf.InverseLerp(predkoscRuchu, maksPredkoscRuchu, aktualnaPredkosc);
+                float doceloweFOV = bazoweFOV + procentPrzyspieszenia * maksDodatkoweFOV;
+                kameraGlowne.fieldOfView = Mathf.Lerp(kameraGlowne.fieldOfView, doceloweFOV, Time.deltaTime * 3f);
+            }
+
             if (!scenaJuzZmieniona && progWynikuDoZmianySceny > 0 && wynik >= progWynikuDoZmianySceny)
             {
-                scenaJuzZmieniona = true;          // zabezpieczenie przed wywolywaniem sceny w kazdej klatce
+                scenaJuzZmieniona = true;
                 if (!string.IsNullOrEmpty(nazwaKolejnejSceny))
                 {
                     sumaWynikow += wynik + bonusowePunkty;
-                    bonusowePunkty = 0;
+                    bonusowePunkty = 0f;
                     PlayerPrefs.SetInt("Wynik gry", (int)sumaWynikow);
                     PlayerPrefs.Save();
+
                     if (nazwaKolejnejSceny == "TheEnd")
                     {
                         Leaderboard.DodajProbe((int)sumaWynikow);
                         ResetujStanGry();
                     }
+
                     FadeSceny.PrzejdzDoSceny(nazwaKolejnejSceny);
                 }
             }
-
-
         }
 
-        if (kameraGlowne.WorldToViewportPoint(wygenerowaneKafelki[0].punktKoncowy.position).z < 0)
+        if (czasBaneraPoziomu > 0f)
         {
-            KafelekPlatformy kafelek = wygenerowaneKafelki[0];
+            czasBaneraPoziomu -= Time.deltaTime;
+        }
+
+        AktualizujWstrzasKamery();
+        RecyklujKafelki();
+        ObsluzWejscieStanuGry();
+    }
+
+    void AktualizujWstrzasKamery()
+    {
+        if (!wlaczWstrzasKamery || !aktywnyWstrzas || kameraGlowne == null || !pozycjaKameryZapisana)
+        {
+            return;
+        }
+
+        if (pozostalyWstrzas > 0f)
+        {
+            pozostalyWstrzas -= Time.unscaledDeltaTime;
+            Vector3 losowyOffset = Random.insideUnitSphere * silaWstrzasu;
+            losowyOffset.z = 0f;
+            kameraGlowne.transform.localPosition = bazowaPozycjaKamery + losowyOffset;
+        }
+        else
+        {
+            kameraGlowne.transform.localPosition = bazowaPozycjaKamery;
+            silaWstrzasu = 0f;
+            aktywnyWstrzas = false;
+        }
+    }
+
+    void RecyklujKafelki()
+    {
+        if (wygenerowaneKafelki.Count == 0 || kameraGlowne == null)
+        {
+            return;
+        }
+
+        while (wygenerowaneKafelki.Count > 0 &&
+               kameraGlowne.WorldToViewportPoint(wygenerowaneKafelki[0].punktKoncowy.position).z < 0f)
+        {
+            KafelekPlatformy staryKafelek = wygenerowaneKafelki[0];
             wygenerowaneKafelki.RemoveAt(0);
 
-            kafelek.transform.position =
-                wygenerowaneKafelki[wygenerowaneKafelki.Count - 1].punktKoncowy.position
-                - kafelek.punktStartowy.localPosition;
+            staryKafelek.DezaktywujWszystkiePrzeszkody();
+            staryKafelek.gameObject.SetActive(false);
+            pulaNieaktywnych.Add(staryKafelek);
 
-            kafelek.AktywujLosowaPrzeszkode();
-            wygenerowaneKafelki.Add(kafelek);
+            KafelekPlatformy nowyKafelek = PobierzLosowyKafelekZPuli();
+            if (nowyKafelek == null)
+            {
+                break;
+            }
+
+            KafelekPlatformy ostatniKafelek = wygenerowaneKafelki[wygenerowaneKafelki.Count - 1];
+            nowyKafelek.transform.position = ostatniKafelek.punktKoncowy.position - nowyKafelek.punktStartowy.localPosition;
+            nowyKafelek.transform.rotation = Quaternion.identity;
+            nowyKafelek.gameObject.SetActive(true);
+
+            licznikWygenerowanychKafelkow++;
+            bool bezpiecznyKafelek = coIleBezpiecznyKafelek > 0 &&
+                                     (licznikWygenerowanychKafelkow % coIleBezpiecznyKafelek == 0);
+
+            float trudnosc = progWynikuDoZmianySceny > 0
+                ? Mathf.Clamp01(wynik / progWynikuDoZmianySceny)
+                : Mathf.Clamp01(wynik / 1500f);
+
+            nowyKafelek.AktywujLosowaPrzeszkode(trudnosc, bezpiecznyKafelek, true);
+            wygenerowaneKafelki.Add(nowyKafelek);
+        }
+    }
+
+    void ObsluzWejscieStanuGry()
+    {
+        if (!graSkonczona && graRozpoczeta)
+        {
+            return;
         }
 
-        if (graSkonczona || !graRozpoczeta)
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (graSkonczona)
             {
-                if (graSkonczona && !przejscieDoKoncaRozpoczete)
+                if (!przejscieDoKoncaRozpoczete && Time.unscaledTime - czasZakonczeniaGry >= 0.7f)
                 {
                     przejscieDoKoncaRozpoczete = true;
                     int wynikKoncowy = (int)(sumaWynikow + wynik + bonusowePunkty);
-                    PlayerPrefs.SetInt("Wynik gry", wynikKoncowy);       //zapis wyniku do schowka, dla klucza "Wynik gry"
-                    PlayerPrefs.Save();                                //wymuszony zapis na dysku, przerzut miedzy sesjami w Unity
+                    PlayerPrefs.SetInt("Wynik gry", wynikKoncowy);
+                    PlayerPrefs.Save();
                     Leaderboard.DodajProbe(wynikKoncowy);
                     ResetujStanGry();
                     FadeSceny.PrzejdzDoSceny("TheEnd");
-
                 }
-                else
-                {
-                    graRozpoczeta = true;
-                }
+            }
+            else
+            {
+                graRozpoczeta = true;
             }
         }
     }
@@ -155,9 +372,17 @@ public class GeneratorPodloza : MonoBehaviour
     {
         if (tloHud == null)
         {
-            tloHud = new Texture2D(1, 1);
-            tloHud.SetPixel(0, 0, new Color(0.05f, 0.07f, 0.14f, 0.82f));
-            tloHud.Apply();
+            tloHud = UtworzTeksture(new Color(0.05f, 0.07f, 0.14f, 0.82f));
+        }
+
+        if (tloPaska == null)
+        {
+            tloPaska = UtworzTeksture(new Color(0.15f, 0.2f, 0.3f, 0.9f));
+        }
+
+        if (wypelnieniePaska == null)
+        {
+            wypelnieniePaska = UtworzTeksture(new Color(0.35f, 1f, 0.55f, 1f));
         }
 
         if (stylWyniku == null)
@@ -200,6 +425,25 @@ public class GeneratorPodloza : MonoBehaviour
             };
             stylOpisu.normal.textColor = Color.white;
         }
+
+        if (stylPaska == null)
+        {
+            stylPaska = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft
+            };
+            stylPaska.normal.textColor = new Color(0.85f, 0.92f, 1f);
+        }
+    }
+
+    static Texture2D UtworzTeksture(Color kolor)
+    {
+        Texture2D tex = new Texture2D(1, 1);
+        tex.SetPixel(0, 0, kolor);
+        tex.Apply();
+        return tex;
     }
 
     void OnGUI()
@@ -214,12 +458,31 @@ public class GeneratorPodloza : MonoBehaviour
         float wirtualnaWysokosc = 1080f;
         int wyswietlanyWynik = (int)(sumaWynikow + wynik + bonusowePunkty);
 
-        GUI.DrawTexture(new Rect(24f, 24f, 340f, 68f), tloHud);
-        GUI.Label(new Rect(44f, 24f, 300f, 68f), "WYNIK: " + wyswietlanyWynik, stylWyniku);
+        float wysPaneluWyniku = progWynikuDoZmianySceny > 0 ? 104f : 68f;
+        GUI.DrawTexture(new Rect(24f, 24f, 360f, wysPaneluWyniku), tloHud);
+        GUI.Label(new Rect(44f, 26f, 320f, 52f), "WYNIK: " + wyswietlanyWynik, stylWyniku);
 
-        GUI.DrawTexture(new Rect(wirtualnaSzerokosc - 544f, 24f, 520f, 56f), tloHud);
-        GUI.Label(new Rect(wirtualnaSzerokosc - 524f, 24f, 480f, 56f),
-            "Strzal: LPM / F / Shift   |   Lot: Spacja", stylPodpowiedzi);
+        if (progWynikuDoZmianySceny > 0)
+        {
+            float postep = Mathf.Clamp01(wynik / progWynikuDoZmianySceny);
+            GUI.Label(new Rect(44f, 72f, 320f, 24f),
+                nazwaPoziomu + "  (" + Mathf.RoundToInt(postep * 100f) + "%)", stylPaska);
+            GUI.DrawTexture(new Rect(44f, 98f, 320f, 12f), tloPaska);
+            GUI.DrawTexture(new Rect(44f, 98f, 320f * postep, 12f), wypelnieniePaska);
+        }
+
+        GUI.DrawTexture(new Rect(wirtualnaSzerokosc - 564f, 24f, 540f, 56f), tloHud);
+        GUI.Label(new Rect(wirtualnaSzerokosc - 544f, 24f, 500f, 56f),
+            "Strzal: LPM / F / Shift   |   Lot: Spacja / Ctrl", stylPodpowiedzi);
+
+        if (czasBaneraPoziomu > 0f && !graSkonczona && graRozpoczeta && !string.IsNullOrEmpty(nazwaPoziomu))
+        {
+            float szerBanera = 420f;
+            float xBanera = (wirtualnaSzerokosc - szerBanera) * 0.5f;
+            GUI.DrawTexture(new Rect(xBanera, 110f, szerBanera, 72f), tloHud);
+            stylTytulu.normal.textColor = new Color(0.35f, 1f, 0.55f);
+            GUI.Label(new Rect(xBanera, 110f, szerBanera, 72f), nazwaPoziomu, stylTytulu);
+        }
 
         if (graSkonczona)
         {

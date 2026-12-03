@@ -67,7 +67,7 @@ public class TheEnd : MonoBehaviour
 
         float wirtualnaSzerokosc = Screen.width / skala;
         float szerokoscKarty = 640f;
-        float wysokoscKarty = 350f;
+        float wysokoscKarty = 450f;
         float x = (wirtualnaSzerokosc - szerokoscKarty) * 0.5f;
         float y = 240f;
 
