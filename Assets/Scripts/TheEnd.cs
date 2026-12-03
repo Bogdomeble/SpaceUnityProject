@@ -8,10 +8,11 @@ public class TheEnd : MonoBehaviour
     private GUIStyle stylTytulu;
     private GUIStyle stylNaglowka;
     private GUIStyle stylWpisu;
+    private GUIStyle stylPierwszego;
 
     void Start()
     {
-        wynikKoncowy = PlayerPrefs.GetInt("Wynik gry", 0); // 0 to wartosc domyslna jesli nic nie zapisano
+        wynikKoncowy = PlayerPrefs.GetInt("Wynik gry", 0);
         leaderboard = Leaderboard.Wczytaj();
     }
 
@@ -55,6 +56,15 @@ public class TheEnd : MonoBehaviour
             };
             stylWpisu.normal.textColor = Color.white;
         }
+
+        if (stylPierwszego == null)
+        {
+            stylPierwszego = new GUIStyle(stylWpisu)
+            {
+                fontStyle = FontStyle.Bold
+            };
+            stylPierwszego.normal.textColor = new Color(1f, 0.85f, 0.3f);
+        }
     }
 
     void OnGUI()
@@ -77,17 +87,18 @@ public class TheEnd : MonoBehaviour
             "WYNIK KONCOWY: " + wynikKoncowy + " PKT", stylTytulu);
 
         GUI.Label(new Rect(x + 20f, y + 105f, szerokoscKarty - 40f, 45f),
-            "OSTATNIE 5 PROB", stylNaglowka);
+            "TOP 5 NAJLEPSZYCH WYNIKOW", stylNaglowka);
 
         if (leaderboard != null && leaderboard.proby != null && leaderboard.proby.Count > 0)
         {
             for (int i = 0; i < leaderboard.proby.Count; i++)
             {
                 WpisLeaderboard wpis = leaderboard.proby[i];
+                GUIStyle styl = i == 0 ? stylPierwszego : stylWpisu;
                 GUI.Label(
                     new Rect(x + 20f, y + 160f + i * 44f, szerokoscKarty - 40f, 40f),
                     (i + 1) + ".  " + wpis.wynik + " pkt   (" + wpis.data + ")",
-                    stylWpisu
+                    styl
                 );
             }
         }

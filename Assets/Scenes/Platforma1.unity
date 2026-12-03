@@ -157,7 +157,7 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
-  MinDistance: 1
+  MinDistance: 7.0222664
   MaxDistance: 500
   Pan2D: 0
   rolloffMode: 0
@@ -843,6 +843,9 @@ MonoBehaviour:
   liczbaWstepnychKafelkow: 15
   kafelkiBezPrzeszkod: 3
   coIleBezpiecznyKafelek: 6
+  domyslnyCzasZwolnienia: 5
+  mnoznikZwolnienia: 0.5
+  muzykaPoziomu: {fileID: 0}
   progWynikuDoZmianySceny: 1000
   nazwaKolejnejSceny: Platforma2
   nazwaPoziomu: POZIOM 1

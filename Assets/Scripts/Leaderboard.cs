@@ -25,16 +25,13 @@ public static class Leaderboard
     public static void DodajProbe(int wynik)
     {
         DaneLeaderboard dane = Wczytaj();
-        dane.proby.Insert(0, new WpisLeaderboard
+        dane.proby.Add(new WpisLeaderboard
         {
             wynik = wynik,
             data = DateTime.Now.ToString("yyyy-MM-dd HH:mm")
         });
 
-        while (dane.proby.Count > MaksLiczbaProb)
-        {
-            dane.proby.RemoveAt(dane.proby.Count - 1);
-        }
+        SortujIPrzytnij(dane);
 
         string json = JsonUtility.ToJson(dane, true);
         File.WriteAllText(SciezkaPliku, json);
@@ -55,11 +52,31 @@ public static class Leaderboard
             {
                 return new DaneLeaderboard();
             }
+
+            SortujIPrzytnij(dane);
             return dane;
         }
         catch
         {
             return new DaneLeaderboard();
+        }
+    }
+
+    static void SortujIPrzytnij(DaneLeaderboard dane)
+    {
+        dane.proby.Sort((a, b) =>
+        {
+            int porownanie = b.wynik.CompareTo(a.wynik);
+            if (porownanie != 0)
+            {
+                return porownanie;
+            }
+            return string.Compare(b.data, a.data, StringComparison.Ordinal);
+        });
+
+        if (dane.proby.Count > MaksLiczbaProb)
+        {
+            dane.proby.RemoveRange(MaksLiczbaProb, dane.proby.Count - MaksLiczbaProb);
         }
     }
 }

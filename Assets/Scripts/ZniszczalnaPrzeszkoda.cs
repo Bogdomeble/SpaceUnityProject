@@ -11,6 +11,13 @@ public class ZniszczalnaPrzeszkoda : MonoBehaviour
     public float zasiegRuchuY = 0f;
     public bool losowaPozycjaStartowa = true;
 
+    [Header("Szanse na bonus po zniszczeniu (suma <= 1.0)")]
+    [Range(0f, 1f)] public float szansaPodwojnePunkty = 0.35f;
+    [Range(0f, 1f)] public float szansaZwolnienie = 0.30f;
+    [Range(0f, 1f)] public float szansaBanka = 0.15f;
+    public float czasZwolnienia = 5f;
+    public float czasBanki = 10f;
+
     [Header("Efekty trafienia i zniszczenia")]
     public GameObject efektZniszczenia;
     public GameObject efektTrafienia;
@@ -65,6 +72,7 @@ public class ZniszczalnaPrzeszkoda : MonoBehaviour
 
         Vector3 nowaPozycja = pozycjaStartowa + new Vector3(przesuniecieX, przesuniecieY, 0f);
         nowaPozycja.x = Mathf.Clamp(nowaPozycja.x, -3.8f, 3.8f);
+        nowaPozycja.y = Mathf.Max(nowaPozycja.y, 1.0f);
         transform.localPosition = nowaPozycja;
 
         if (czasBlysku > 0f)
@@ -87,18 +95,17 @@ public class ZniszczalnaPrzeszkoda : MonoBehaviour
                 GameObject wybuch = Instantiate(efektZniszczenia, transform.position, Quaternion.identity);
                 Destroy(wybuch, 2f);
             }
+            else
+            {
+                EfektyBonusow.StworzRozblysk(transform.position, new Color(1f, 0.55f, 0.15f), 28, 9f, 0.45f);
+            }
 
             if (dzwiekZniszczenia != null)
             {
                 AudioSource.PlayClipAtPoint(dzwiekZniszczenia, transform.position);
             }
 
-            if (GeneratorPodloza.instancja != null)
-            {
-                GeneratorPodloza.instancja.DodajPunkty(punktyZaZniszczenie);
-                GeneratorPodloza.instancja.WstrzasKamery(0.12f, 0.12f);
-            }
-
+            RozlosujNagrodeIZniszcz();
             gameObject.SetActive(false);
         }
         else
@@ -108,8 +115,73 @@ public class ZniszczalnaPrzeszkoda : MonoBehaviour
                 GameObject iskry = Instantiate(efektTrafienia, transform.position, Quaternion.identity);
                 Destroy(iskry, 1f);
             }
+            else
+            {
+                EfektyBonusow.StworzRozblysk(transform.position, Color.white, 10, 5f, 0.22f);
+            }
 
             UstawBlyskTrafienia();
+        }
+    }
+
+    void RozlosujNagrodeIZniszcz()
+    {
+        float los = Random.value;
+        int przyznanePunkty = punktyZaZniszczenie;
+        Gracz gracz = Gracz.instancja != null ? Gracz.instancja : FindFirstObjectByType<Gracz>();
+
+        if (los < szansaPodwojnePunkty)
+        {
+            przyznanePunkty = punktyZaZniszczenie * 2;
+            if (gracz != null)
+            {
+                gracz.AktywujEfektPodwojnychPunktow(1.4f);
+            }
+
+            if (GeneratorPodloza.instancja != null)
+            {
+                GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
+                    "2X PUNKTY! (+" + przyznanePunkty + ")",
+                    new Color(1f, 0.85f, 0.2f),
+                    true
+                );
+            }
+        }
+        else if (los < szansaPodwojnePunkty + szansaZwolnienie)
+        {
+            if (gracz != null)
+            {
+                gracz.AktywujEfektZwolnienia(czasZwolnienia);
+            }
+
+            if (GeneratorPodloza.instancja != null)
+            {
+                GeneratorPodloza.instancja.AktywujZwolnienie(czasZwolnienia);
+                GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
+                    "ZWOLNIENIE 50% (" + czasZwolnienia.ToString("0") + "s)!",
+                    new Color(0.55f, 0.85f, 1f)
+                );
+            }
+        }
+        else if (los < szansaPodwojnePunkty + szansaZwolnienie + szansaBanka)
+        {
+            if (gracz != null)
+            {
+                gracz.AktywujTarcze(czasBanki);
+                if (GeneratorPodloza.instancja != null)
+                {
+                    GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
+                        "BANKA OCHRONNA (" + czasBanki.ToString("0") + "s)!",
+                        new Color(0.35f, 1f, 0.9f)
+                    );
+                }
+            }
+        }
+
+        if (GeneratorPodloza.instancja != null)
+        {
+            GeneratorPodloza.instancja.DodajPunkty(przyznanePunkty);
+            GeneratorPodloza.instancja.WstrzasKamery(0.12f, 0.12f);
         }
     }
 

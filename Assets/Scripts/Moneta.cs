@@ -6,6 +6,13 @@ public class Moneta : MonoBehaviour
     public float predkoscObrotu = 150f;
     public float zakresX = 3.2f;
 
+    [Header("Szanse na bonus (suma <= 1.0)")]
+    [Range(0f, 1f)] public float szansaPodwojnePunkty = 0.25f;
+    [Range(0f, 1f)] public float szansaZwolnienie = 0.25f;
+    [Range(0f, 1f)] public float szansaBanka = 0.10f;
+    public float czasZwolnienia = 5f;
+    public float czasBanki = 10f;
+
     Vector3 pozycjaBazowa;
     bool pozycjaZapisana = false;
 
@@ -32,13 +39,64 @@ public class Moneta : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponentInParent<Gracz>() != null)
+        Gracz gracz = other.GetComponentInParent<Gracz>();
+        if (gracz == null)
         {
+            return;
+        }
+
+        float los = Random.value;
+        int przyznanePunkty = punkty;
+
+        if (los < szansaPodwojnePunkty)
+        {
+            przyznanePunkty = punkty * 2;
+            gracz.AktywujEfektPodwojnychPunktow(1.4f);
+
             if (GeneratorPodloza.instancja != null)
             {
-                GeneratorPodloza.instancja.DodajPunkty(punkty);
+                GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
+                    "2X PUNKTY! (+" + przyznanePunkty + ")",
+                    new Color(1f, 0.85f, 0.2f),
+                    true
+                );
             }
-            gameObject.SetActive(false);
         }
+        else if (los < szansaPodwojnePunkty + szansaZwolnienie)
+        {
+            gracz.AktywujEfektZwolnienia(czasZwolnienia);
+
+            if (GeneratorPodloza.instancja != null)
+            {
+                GeneratorPodloza.instancja.AktywujZwolnienie(czasZwolnienia);
+                GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
+                    "ZWOLNIENIE 50% (" + czasZwolnienia.ToString("0") + "s)!",
+                    new Color(0.55f, 0.85f, 1f)
+                );
+            }
+        }
+        else if (los < szansaPodwojnePunkty + szansaZwolnienie + szansaBanka)
+        {
+            gracz.AktywujTarcze(czasBanki);
+
+            if (GeneratorPodloza.instancja != null)
+            {
+                GeneratorPodloza.instancja.PokazPowiadomienieBonusu(
+                    "BANKA OCHRONNA (" + czasBanki.ToString("0") + "s)!",
+                    new Color(0.35f, 1f, 0.9f)
+                );
+            }
+        }
+        else
+        {
+            EfektyBonusow.StworzRozblysk(transform.position, new Color(1f, 0.9f, 0.4f), 12, 4.5f, 0.25f);
+        }
+
+        if (GeneratorPodloza.instancja != null)
+        {
+            GeneratorPodloza.instancja.DodajPunkty(przyznanePunkty);
+        }
+
+        gameObject.SetActive(false);
     }
 }

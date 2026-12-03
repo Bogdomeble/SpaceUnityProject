@@ -5,17 +5,22 @@ public class GeneratorPodloza : MonoBehaviour
 {
     [Header("Podstawowe referencje")]
     public Camera kameraGlowne;
-    public Transform punktStartowy;                 // Punkt, od ktorego rozpocznie sie generowanie podloza
-    public KafelekPlatformy prefabKafelka;          // Fallback, gdy tablica prefabyKafelkow jest pusta
-    public KafelekPlatformy[] prefabyKafelkow;      // Rozne warianty kafelkow do losowania z puli
+    public Transform punktStartowy;
+    public KafelekPlatformy prefabKafelka;
+    public KafelekPlatformy[] prefabyKafelkow;
 
     [Header("Parametry toru i trudnosci")]
     public float predkoscRuchu = 40f;
     public float maksPredkoscRuchu = 75f;
-    public int liczbaWstepnychKafelkow = 15;       // Ile kafelkow ma byc aktywnych na starcie
-    public int kafelkiBezPrzeszkod = 3;            // Ile pierwszych kafelkow na starcie jest bez przeszkod
+    public int liczbaWstepnychKafelkow = 15;
+    public int kafelkiBezPrzeszkod = 3;
     [Tooltip("Co ile kafelkow generowac bezpieczny odcinek z monetami (0 = wylaczone)")]
     public int coIleBezpiecznyKafelek = 6;
+
+    [Header("Spowolnienie i bonusy")]
+    public float domyslnyCzasZwolnienia = 5f;
+    [Range(0.1f, 1f)] public float mnoznikZwolnienia = 0.5f;
+    public AudioSource muzykaPoziomu;
 
     [Header("Automatyczna zmiana sceny")]
     public int progWynikuDoZmianySceny = 1000;
@@ -49,6 +54,15 @@ public class GeneratorPodloza : MonoBehaviour
     float czasBaneraPoziomu = 0f;
     bool banerPokazany = false;
 
+    float pozostalyCzasZwolnienia = 0f;
+    float aktualnyMnoznikPredkosci = 1f;
+    float silaWinietyZwolnienia = 0f;
+
+    float czasBlysku2X = 0f;
+    string tekstPowiadomieniaBonusu = "";
+    Color kolorPowiadomieniaBonusu = Color.white;
+    float czasPowiadomieniaBonusu = 0f;
+
     Vector3 bazowaPozycjaKamery;
     bool pozycjaKameryZapisana = false;
     float pozostalyWstrzas = 0f;
@@ -58,11 +72,13 @@ public class GeneratorPodloza : MonoBehaviour
     Texture2D tloHud;
     Texture2D tloPaska;
     Texture2D wypelnieniePaska;
+    Texture2D teksturaWiniety;
     GUIStyle stylWyniku;
     GUIStyle stylPodpowiedzi;
     GUIStyle stylTytulu;
     GUIStyle stylOpisu;
     GUIStyle stylPaska;
+    GUIStyle stylBonusu;
 
     public static void ResetujStanGry()
     {
@@ -80,6 +96,24 @@ public class GeneratorPodloza : MonoBehaviour
         if (!graSkonczona)
         {
             bonusowePunkty += ilosc;
+        }
+    }
+
+    public void AktywujZwolnienie(float czas = -1f)
+    {
+        float docelowyCzas = czas > 0f ? czas : domyslnyCzasZwolnienia;
+        pozostalyCzasZwolnienia = Mathf.Max(pozostalyCzasZwolnienia, docelowyCzas);
+    }
+
+    public void PokazPowiadomienieBonusu(string tekst, Color kolor, bool zlotyBlyskEkranu = false)
+    {
+        tekstPowiadomieniaBonusu = tekst;
+        kolorPowiadomieniaBonusu = kolor;
+        czasPowiadomieniaBonusu = 2.2f;
+
+        if (zlotyBlyskEkranu)
+        {
+            czasBlysku2X = 0.6f;
         }
     }
 
@@ -109,6 +143,19 @@ public class GeneratorPodloza : MonoBehaviour
             }
         }
 
+        if (muzykaPoziomu == null)
+        {
+            AudioSource[] zrodla = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+            foreach (AudioSource src in zrodla)
+            {
+                if (src.GetComponent<Gracz>() == null)
+                {
+                    muzykaPoziomu = src;
+                    break;
+                }
+            }
+        }
+
         PrzygotujPuleKafelkow();
         WygenerujStartowyTor();
 
@@ -116,6 +163,14 @@ public class GeneratorPodloza : MonoBehaviour
         {
             czasBaneraPoziomu = 2.5f;
             banerPokazany = true;
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (muzykaPoziomu != null)
+        {
+            muzykaPoziomu.pitch = 1f;
         }
     }
 
@@ -226,7 +281,23 @@ public class GeneratorPodloza : MonoBehaviour
                 czasBaneraPoziomu = 2.5f;
             }
 
-            float aktualnaPredkosc = Mathf.Min(maksPredkoscRuchu, predkoscRuchu + (wynik / 500f));
+            if (pozostalyCzasZwolnienia > 0f)
+            {
+                pozostalyCzasZwolnienia = Mathf.Max(0f, pozostalyCzasZwolnienia - Time.deltaTime);
+            }
+
+            float docelowyMnoznik = pozostalyCzasZwolnienia > 0f ? mnoznikZwolnienia : 1f;
+            aktualnyMnoznikPredkosci = Mathf.Lerp(aktualnyMnoznikPredkosci, docelowyMnoznik, Time.deltaTime * 5f);
+            silaWinietyZwolnienia = Mathf.Lerp(silaWinietyZwolnienia, pozostalyCzasZwolnienia > 0f ? 1f : 0f, Time.deltaTime * 5f);
+
+            if (muzykaPoziomu != null)
+            {
+                float docelowyPitch = pozostalyCzasZwolnienia > 0f ? 0.82f : 1f;
+                muzykaPoziomu.pitch = Mathf.Lerp(muzykaPoziomu.pitch, docelowyPitch, Time.deltaTime * 4f);
+            }
+
+            float bazowaPredkoscChwili = Mathf.Min(maksPredkoscRuchu, predkoscRuchu + (wynik / 500f));
+            float aktualnaPredkosc = bazowaPredkoscChwili * aktualnyMnoznikPredkosci;
 
             if (wygenerowaneKafelki.Count > 0)
             {
@@ -240,9 +311,9 @@ public class GeneratorPodloza : MonoBehaviour
 
             if (dynamiczneFOV && kameraGlowne != null)
             {
-                float procentPrzyspieszenia = Mathf.InverseLerp(predkoscRuchu, maksPredkoscRuchu, aktualnaPredkosc);
-                float doceloweFOV = bazoweFOV + procentPrzyspieszenia * maksDodatkoweFOV;
-                kameraGlowne.fieldOfView = Mathf.Lerp(kameraGlowne.fieldOfView, doceloweFOV, Time.deltaTime * 3f);
+                float procentPrzyspieszenia = Mathf.Clamp01(Mathf.InverseLerp(predkoscRuchu, maksPredkoscRuchu, aktualnaPredkosc));
+                float doceloweFOV = bazoweFOV + procentPrzyspieszenia * maksDodatkoweFOV - (silaWinietyZwolnienia * 4f);
+                kameraGlowne.fieldOfView = Mathf.Lerp(kameraGlowne.fieldOfView, doceloweFOV, Time.deltaTime * 4f);
             }
 
             if (!scenaJuzZmieniona && progWynikuDoZmianySceny > 0 && wynik >= progWynikuDoZmianySceny)
@@ -265,11 +336,14 @@ public class GeneratorPodloza : MonoBehaviour
                 }
             }
         }
-
-        if (czasBaneraPoziomu > 0f)
+        else if (muzykaPoziomu != null)
         {
-            czasBaneraPoziomu -= Time.deltaTime;
+            muzykaPoziomu.pitch = Mathf.Lerp(muzykaPoziomu.pitch, 1f, Time.deltaTime * 4f);
         }
+
+        if (czasBaneraPoziomu > 0f) czasBaneraPoziomu = Mathf.Max(0f, czasBaneraPoziomu - Time.deltaTime);
+        if (czasPowiadomieniaBonusu > 0f) czasPowiadomieniaBonusu = Mathf.Max(0f, czasPowiadomieniaBonusu - Time.deltaTime);
+        if (czasBlysku2X > 0f) czasBlysku2X = Mathf.Max(0f, czasBlysku2X - Time.deltaTime);
 
         AktualizujWstrzasKamery();
         RecyklujKafelki();
@@ -385,6 +459,11 @@ public class GeneratorPodloza : MonoBehaviour
             wypelnieniePaska = UtworzTeksture(new Color(0.35f, 1f, 0.55f, 1f));
         }
 
+        if (teksturaWiniety == null)
+        {
+            teksturaWiniety = UtworzTekstureWiniety(128);
+        }
+
         if (stylWyniku == null)
         {
             stylWyniku = new GUIStyle(GUI.skin.label)
@@ -436,6 +515,16 @@ public class GeneratorPodloza : MonoBehaviour
             };
             stylPaska.normal.textColor = new Color(0.85f, 0.92f, 1f);
         }
+
+        if (stylBonusu == null)
+        {
+            stylBonusu = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 24,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
+        }
     }
 
     static Texture2D UtworzTeksture(Color kolor)
@@ -446,9 +535,49 @@ public class GeneratorPodloza : MonoBehaviour
         return tex;
     }
 
+    static Texture2D UtworzTekstureWiniety(int rozmiar)
+    {
+        Texture2D tex = new Texture2D(rozmiar, rozmiar, TextureFormat.RGBA32, false);
+        float srodek = (rozmiar - 1) * 0.5f;
+
+        for (int y = 0; y < rozmiar; y++)
+        {
+            for (int x = 0; x < rozmiar; x++)
+            {
+                float dx = (x - srodek) / srodek;
+                float dy = (y - srodek) / srodek;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                float alfa = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((dist - 0.55f) / 0.65f));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alfa));
+            }
+        }
+
+        tex.Apply();
+        return tex;
+    }
+
     void OnGUI()
     {
         PrzygotujStyleHud();
+
+        // Pelnoekranowe efekty winiety (spowolnienie / blysk 2X)
+        if (!graSkonczona && graRozpoczeta)
+        {
+            if (silaWinietyZwolnienia > 0.01f)
+            {
+                GUI.color = new Color(0.3f, 0.72f, 1f, silaWinietyZwolnienia * 0.45f);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), teksturaWiniety);
+            }
+
+            if (czasBlysku2X > 0f)
+            {
+                float alfa2X = Mathf.Clamp01(czasBlysku2X / 0.6f) * 0.55f;
+                GUI.color = new Color(1f, 0.85f, 0.2f, alfa2X);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), teksturaWiniety);
+            }
+
+            GUI.color = Color.white;
+        }
 
         float skala = Mathf.Clamp(Screen.height / 1080f, 0.6f, 2f);
         Matrix4x4 staraMacierz = GUI.matrix;
@@ -458,18 +587,40 @@ public class GeneratorPodloza : MonoBehaviour
         float wirtualnaWysokosc = 1080f;
         int wyswietlanyWynik = (int)(sumaWynikow + wynik + bonusowePunkty);
 
-        float wysPaneluWyniku = progWynikuDoZmianySceny > 0 ? 104f : 68f;
+        float wysPaneluWyniku = progWynikuDoZmianySceny > 0 ? 124f : 68f;
         GUI.DrawTexture(new Rect(24f, 24f, 360f, wysPaneluWyniku), tloHud);
         GUI.Label(new Rect(44f, 26f, 320f, 52f), "WYNIK: " + wyswietlanyWynik, stylWyniku);
 
         if (progWynikuDoZmianySceny > 0)
         {
             float postep = Mathf.Clamp01(wynik / progWynikuDoZmianySceny);
-            GUI.Label(new Rect(44f, 72f, 320f, 24f),
+            GUI.Label(new Rect(44f, 76f, 320f, 24f),
                 nazwaPoziomu + "  (" + Mathf.RoundToInt(postep * 100f) + "%)", stylPaska);
-            GUI.DrawTexture(new Rect(44f, 98f, 320f, 12f), tloPaska);
-            GUI.DrawTexture(new Rect(44f, 98f, 320f * postep, 12f), wypelnieniePaska);
+            GUI.DrawTexture(new Rect(44f, 108f, 320f, 12f), tloPaska);
+            GUI.DrawTexture(new Rect(44f, 108f, 320f * postep, 12f), wypelnieniePaska);
         }
+
+        float yStatus = 24f + wysPaneluWyniku + 10f;
+        float czasTarczy = Gracz.instancja != null ? Gracz.instancja.PozostalyCzasTarczy() : 0f;
+
+        if (czasTarczy > 0f)
+        {
+            GUI.DrawTexture(new Rect(24f, yStatus, 360f, 36f), tloHud);
+            stylPaska.normal.textColor = new Color(0.35f, 1f, 0.9f);
+            GUI.Label(new Rect(44f, yStatus, 320f, 36f),
+                "BANKA OCHRONNA: " + czasTarczy.ToString("0.0") + " s", stylPaska);
+            yStatus += 42f;
+        }
+
+        if (pozostalyCzasZwolnienia > 0f)
+        {
+            GUI.DrawTexture(new Rect(24f, yStatus, 360f, 36f), tloHud);
+            stylPaska.normal.textColor = new Color(0.55f, 0.85f, 1f);
+            GUI.Label(new Rect(44f, yStatus, 320f, 36f),
+                "ZWOLNIENIE 50%: " + pozostalyCzasZwolnienia.ToString("0.0") + " s", stylPaska);
+        }
+
+        stylPaska.normal.textColor = new Color(0.85f, 0.92f, 1f);
 
         GUI.DrawTexture(new Rect(wirtualnaSzerokosc - 564f, 24f, 540f, 56f), tloHud);
         GUI.Label(new Rect(wirtualnaSzerokosc - 544f, 24f, 500f, 56f),
@@ -477,11 +628,29 @@ public class GeneratorPodloza : MonoBehaviour
 
         if (czasBaneraPoziomu > 0f && !graSkonczona && graRozpoczeta && !string.IsNullOrEmpty(nazwaPoziomu))
         {
+            float alfaBanera = Mathf.Clamp01(czasBaneraPoziomu / 0.6f);
+            GUI.color = new Color(1f, 1f, 1f, alfaBanera);
             float szerBanera = 420f;
             float xBanera = (wirtualnaSzerokosc - szerBanera) * 0.5f;
-            GUI.DrawTexture(new Rect(xBanera, 110f, szerBanera, 72f), tloHud);
-            stylTytulu.normal.textColor = new Color(0.35f, 1f, 0.55f);
-            GUI.Label(new Rect(xBanera, 110f, szerBanera, 72f), nazwaPoziomu, stylTytulu);
+            GUI.DrawTexture(new Rect(xBanera, 24f, szerBanera, 64f), tloHud);
+            stylTytulu.normal.textColor = new Color(0.35f, 1f, 0.55f, alfaBanera);
+            GUI.Label(new Rect(xBanera, 24f, szerBanera, 64f), nazwaPoziomu, stylTytulu);
+            GUI.color = Color.white;
+        }
+
+        if (czasPowiadomieniaBonusu > 0f && !graSkonczona && graRozpoczeta)
+        {
+            float alfaBonusu = Mathf.Clamp01(czasPowiadomieniaBonusu / 0.5f);
+            float uniesienie = (1f - Mathf.Clamp01(czasPowiadomieniaBonusu / 2.2f)) * 14f;
+            GUI.color = new Color(1f, 1f, 1f, alfaBonusu);
+
+            float szerBonusu = 480f;
+            float xBonusu = (wirtualnaSzerokosc - szerBonusu) * 0.5f;
+            float yBonusu = (czasBaneraPoziomu > 0f ? 98f : 28f) - uniesienie;
+            GUI.DrawTexture(new Rect(xBonusu, yBonusu, szerBonusu, 48f), tloHud);
+            stylBonusu.normal.textColor = new Color(kolorPowiadomieniaBonusu.r, kolorPowiadomieniaBonusu.g, kolorPowiadomieniaBonusu.b, alfaBonusu);
+            GUI.Label(new Rect(xBonusu, yBonusu, szerBonusu, 48f), tekstPowiadomieniaBonusu, stylBonusu);
+            GUI.color = Color.white;
         }
 
         if (graSkonczona)
