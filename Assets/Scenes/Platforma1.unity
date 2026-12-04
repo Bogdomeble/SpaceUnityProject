@@ -628,6 +628,7 @@ MonoBehaviour:
   dzwiekStrzalu: {fileID: 0}
   dzwiekKolizji: {fileID: 0}
   dzwiekTarczy: {fileID: 0}
+  wylaczKolizje: 0
 --- !u!54 &1703910441
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -837,7 +838,13 @@ MonoBehaviour:
   kameraGlowne: {fileID: 432603213}
   punktStartowy: {fileID: 618022397}
   prefabKafelka: {fileID: 3423984962767933794, guid: 418da696a6e9dcd41806232b8cf180e5, type: 3}
-  prefabyKafelkow: []
+  prefabyKafelkow:
+  - {fileID: 103847916099241022, guid: 1e9d446805c1a454f8357ef0a28bd793, type: 3}
+  - {fileID: 6441065243422638128, guid: 6e4c15e0f8ca8d7499845a6148a00b31, type: 3}
+  trybDoboruKafelkow: 0
+  minKafelkowMiedzyZmianami: 5
+  maxKafelkowMiedzyZmianami: 6
+  unikajPowtorzenPodRzad: 1
   predkoscRuchu: 36
   maksPredkoscRuchu: 60
   liczbaWstepnychKafelkow: 15

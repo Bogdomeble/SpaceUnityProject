@@ -1,6 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum TrybDoboruKafelkow
+{
+    GlownyPlusInneCoJakisCzas,
+    ZmianaWariantuCoJakisCzas,
+    LosowoNaKazdyKafelek
+}
+
 public class GeneratorPodloza : MonoBehaviour
 {
     [Header("Podstawowe referencje")]
@@ -8,6 +15,12 @@ public class GeneratorPodloza : MonoBehaviour
     public Transform punktStartowy;
     public KafelekPlatformy prefabKafelka;
     public KafelekPlatformy[] prefabyKafelkow;
+
+    [Header("Zmiana kafelkow podczas rozgrywki")]
+    public TrybDoboruKafelkow trybDoboruKafelkow = TrybDoboruKafelkow.GlownyPlusInneCoJakisCzas;
+    [Min(1)] public int minKafelkowMiedzyZmianami = 3;
+    [Min(1)] public int maxKafelkowMiedzyZmianami = 5;
+    public bool unikajPowtorzenPodRzad = true;
 
     [Header("Parametry toru i trudnosci")]
     public float predkoscRuchu = 40f;
@@ -17,10 +30,13 @@ public class GeneratorPodloza : MonoBehaviour
     [Tooltip("Co ile kafelkow generowac bezpieczny odcinek z monetami (0 = wylaczone)")]
     public int coIleBezpiecznyKafelek = 6;
 
-    [Header("Spowolnienie i bonusy")]
+    [Header("Spowolnienie, muzyka i bonusy")]
     public float domyslnyCzasZwolnienia = 5f;
     [Range(0.1f, 1f)] public float mnoznikZwolnienia = 0.5f;
     public AudioSource muzykaPoziomu;
+    [Min(0f)]
+    [Tooltip("Czas plynnego wyciszenia muzyki po przegranej (0 = wylacz natychmiast)")]
+    public float czasWyciszeniaMuzykiPoPrzegranej = 0.6f;
 
     [Header("Automatyczna zmiana sceny")]
     public int progWynikuDoZmianySceny = 1000;
@@ -34,7 +50,13 @@ public class GeneratorPodloza : MonoBehaviour
     public bool wlaczWstrzasKamery = true;
 
     readonly List<KafelekPlatformy> wygenerowaneKafelki = new List<KafelekPlatformy>();
-    readonly List<KafelekPlatformy> pulaNieaktywnych = new List<KafelekPlatformy>();
+    readonly List<KafelekPlatformy> warianty = new List<KafelekPlatformy>();
+    readonly List<List<KafelekPlatformy>> puleWariantow = new List<List<KafelekPlatformy>>();
+    readonly Dictionary<KafelekPlatformy, int> indeksWariantuKafelka = new Dictionary<KafelekPlatformy, int>();
+
+    int aktualnyIndeksWariantu = 0;
+    int kafelkiDoZmianyWariantu = 0;
+    int ostatniSpecjalnyWariant = -1;
 
     [HideInInspector]
     public bool graSkonczona = false;
@@ -50,6 +72,8 @@ public class GeneratorPodloza : MonoBehaviour
     bool poprzednioGraSkonczona = false;
     float czasZakonczeniaGry = -1f;
     int licznikWygenerowanychKafelkow = 0;
+
+    float bazowaGlosnoscMuzyki = 1f;
 
     float czasBaneraPoziomu = 0f;
     bool banerPokazany = false;
@@ -80,6 +104,13 @@ public class GeneratorPodloza : MonoBehaviour
     GUIStyle stylOpisu;
     GUIStyle stylPaska;
     GUIStyle stylBonusu;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetujStatykiPrzyStarcie()
+    {
+        instancja = null;
+        ResetujStanGry();
+    }
 
     public static void ResetujStanGry()
     {
@@ -158,6 +189,11 @@ public class GeneratorPodloza : MonoBehaviour
             }
         }
 
+        if (muzykaPoziomu != null)
+        {
+            bazowaGlosnoscMuzyki = muzykaPoziomu.volume;
+        }
+
         PrzygotujPuleKafelkow();
         WygenerujStartowyTor();
 
@@ -178,22 +214,36 @@ public class GeneratorPodloza : MonoBehaviour
 
     void PrzygotujPuleKafelkow()
     {
-        List<KafelekPlatformy> warianty = new List<KafelekPlatformy>();
+        warianty.Clear();
+        puleWariantow.Clear();
+        indeksWariantuKafelka.Clear();
+
+        if (prefabKafelka != null && prefabKafelka.punktStartowy != null && prefabKafelka.punktKoncowy != null)
+        {
+            warianty.Add(prefabKafelka);
+        }
 
         if (prefabyKafelkow != null)
         {
             for (int i = 0; i < prefabyKafelkow.Length; i++)
             {
-                if (prefabyKafelkow[i] != null)
+                KafelekPlatformy kandydat = prefabyKafelkow[i];
+                if (kandydat == null)
                 {
-                    warianty.Add(prefabyKafelkow[i]);
+                    continue;
+                }
+
+                if (kandydat.punktStartowy == null || kandydat.punktKoncowy == null)
+                {
+                    Debug.LogWarning($"GeneratorPodloza: Prefab {kandydat.name} nie ma przypisanego punktStartowy lub punktKoncowy!");
+                    continue;
+                }
+
+                if (!warianty.Contains(kandydat))
+                {
+                    warianty.Add(kandydat);
                 }
             }
-        }
-
-        if (warianty.Count == 0 && prefabKafelka != null)
-        {
-            warianty.Add(prefabKafelka);
         }
 
         if (warianty.Count == 0)
@@ -202,21 +252,119 @@ public class GeneratorPodloza : MonoBehaviour
             return;
         }
 
-        int rozmiarPuli = liczbaWstepnychKafelkow + Mathf.Max(2, warianty.Count * 2);
-
-        for (int i = 0; i < rozmiarPuli; i++)
+        for (int i = 0; i < warianty.Count; i++)
         {
-            KafelekPlatformy wzor = warianty[i % warianty.Count];
-            KafelekPlatformy kafelek = Instantiate(wzor, transform);
-            kafelek.DezaktywujWszystkiePrzeszkody();
-            kafelek.gameObject.SetActive(false);
-            pulaNieaktywnych.Add(kafelek);
+            puleWariantow.Add(new List<KafelekPlatformy>());
+
+            int ileNaStart = (trybDoboruKafelkow == TrybDoboruKafelkow.GlownyPlusInneCoJakisCzas && i == 0)
+                ? liczbaWstepnychKafelkow + 2
+                : Mathf.Max(4, Mathf.CeilToInt((float)liczbaWstepnychKafelkow / warianty.Count) + 2);
+
+            for (int j = 0; j < ileNaStart; j++)
+            {
+                UtworzKafelekDlaWariantu(i);
+            }
+        }
+
+        aktualnyIndeksWariantu = 0;
+        ostatniSpecjalnyWariant = -1;
+        kafelkiDoZmianyWariantu = LosujOdstepZmiany();
+    }
+
+    KafelekPlatformy UtworzKafelekDlaWariantu(int indeksWariantu)
+    {
+        KafelekPlatformy kafelek = Instantiate(warianty[indeksWariantu], transform);
+        kafelek.DezaktywujWszystkiePrzeszkody();
+        kafelek.gameObject.SetActive(false);
+        indeksWariantuKafelka[kafelek] = indeksWariantu;
+        puleWariantow[indeksWariantu].Add(kafelek);
+        return kafelek;
+    }
+
+    KafelekPlatformy PobierzKafelekWariantu(int indeksWariantu)
+    {
+        if (warianty.Count == 0)
+        {
+            return null;
+        }
+
+        indeksWariantu = Mathf.Clamp(indeksWariantu, 0, warianty.Count - 1);
+        List<KafelekPlatformy> pula = puleWariantow[indeksWariantu];
+
+        if (pula.Count == 0)
+        {
+            UtworzKafelekDlaWariantu(indeksWariantu);
+        }
+
+        int ostatni = pula.Count - 1;
+        KafelekPlatformy wybrany = pula[ostatni];
+        pula.RemoveAt(ostatni);
+        return wybrany;
+    }
+
+    int LosujOdstepZmiany()
+    {
+        int min = Mathf.Max(1, minKafelkowMiedzyZmianami);
+        int max = Mathf.Max(min, maxKafelkowMiedzyZmianami);
+        return Random.Range(min, max + 1);
+    }
+
+    int WybierzKolejnyIndeksWariantu(bool bezpiecznyStartowy)
+    {
+        if (warianty.Count <= 1 || bezpiecznyStartowy)
+        {
+            return 0;
+        }
+
+        switch (trybDoboruKafelkow)
+        {
+            case TrybDoboruKafelkow.GlownyPlusInneCoJakisCzas:
+                kafelkiDoZmianyWariantu--;
+                if (kafelkiDoZmianyWariantu <= 0)
+                {
+                    kafelkiDoZmianyWariantu = LosujOdstepZmiany();
+
+                    int wybranySpecjalny = Random.Range(1, warianty.Count);
+                    if (unikajPowtorzenPodRzad && warianty.Count > 2 && wybranySpecjalny == ostatniSpecjalnyWariant)
+                    {
+                        int przesuniecie = Random.Range(1, warianty.Count - 1);
+                        wybranySpecjalny = 1 + ((wybranySpecjalny - 1 + przesuniecie) % (warianty.Count - 1));
+                    }
+
+                    ostatniSpecjalnyWariant = wybranySpecjalny;
+                    return wybranySpecjalny;
+                }
+                return 0;
+
+            case TrybDoboruKafelkow.ZmianaWariantuCoJakisCzas:
+                kafelkiDoZmianyWariantu--;
+                if (kafelkiDoZmianyWariantu <= 0)
+                {
+                    kafelkiDoZmianyWariantu = LosujOdstepZmiany();
+                    int nowy = Random.Range(0, warianty.Count);
+                    if (nowy == aktualnyIndeksWariantu)
+                    {
+                        nowy = (nowy + Random.Range(1, warianty.Count)) % warianty.Count;
+                    }
+                    aktualnyIndeksWariantu = nowy;
+                }
+                return aktualnyIndeksWariantu;
+
+            case TrybDoboruKafelkow.LosowoNaKazdyKafelek:
+            default:
+                int losowy = Random.Range(0, warianty.Count);
+                if (unikajPowtorzenPodRzad && losowy == aktualnyIndeksWariantu)
+                {
+                    losowy = (losowy + Random.Range(1, warianty.Count)) % warianty.Count;
+                }
+                aktualnyIndeksWariantu = losowy;
+                return losowy;
         }
     }
 
     void WygenerujStartowyTor()
     {
-        if (pulaNieaktywnych.Count == 0 || punktStartowy == null)
+        if (warianty.Count == 0 || punktStartowy == null)
         {
             return;
         }
@@ -226,7 +374,9 @@ public class GeneratorPodloza : MonoBehaviour
 
         for (int i = 0; i < liczbaWstepnychKafelkow; i++)
         {
-            KafelekPlatformy kafelek = PobierzLosowyKafelekZPuli();
+            bool bezpiecznyStartowy = tymczasoweBezPrzeszkod > 0;
+            int indeksWariantu = WybierzKolejnyIndeksWariantu(bezpiecznyStartowy);
+            KafelekPlatformy kafelek = PobierzKafelekWariantu(indeksWariantu);
             if (kafelek == null)
             {
                 break;
@@ -236,7 +386,7 @@ public class GeneratorPodloza : MonoBehaviour
             kafelek.transform.rotation = Quaternion.identity;
             kafelek.gameObject.SetActive(true);
 
-            if (tymczasoweBezPrzeszkod > 0)
+            if (bezpiecznyStartowy)
             {
                 kafelek.AktywujLosowaPrzeszkode(0f, true, false);
                 tymczasoweBezPrzeszkod--;
@@ -253,19 +403,6 @@ public class GeneratorPodloza : MonoBehaviour
         }
     }
 
-    KafelekPlatformy PobierzLosowyKafelekZPuli()
-    {
-        if (pulaNieaktywnych.Count == 0)
-        {
-            return null;
-        }
-
-        int losowyIndeks = Random.Range(0, pulaNieaktywnych.Count);
-        KafelekPlatformy wybrany = pulaNieaktywnych[losowyIndeks];
-        pulaNieaktywnych.RemoveAt(losowyIndeks);
-        return wybrany;
-    }
-
     void Update()
     {
         if (graSkonczona && !poprzednioGraSkonczona)
@@ -273,6 +410,11 @@ public class GeneratorPodloza : MonoBehaviour
             poprzednioGraSkonczona = true;
             czasZakonczeniaGry = Time.unscaledTime;
             WstrzasKamery(0.35f, 0.35f);
+
+            if (muzykaPoziomu != null && czasWyciszeniaMuzykiPoPrzegranej <= 0f)
+            {
+                muzykaPoziomu.Stop();
+            }
         }
 
         if (!graSkonczona && graRozpoczeta)
@@ -340,7 +482,31 @@ public class GeneratorPodloza : MonoBehaviour
         }
         else if (muzykaPoziomu != null)
         {
-            muzykaPoziomu.pitch = Mathf.Lerp(muzykaPoziomu.pitch, 1f, Time.deltaTime * 4f);
+            if (graSkonczona)
+            {
+                if (muzykaPoziomu.isPlaying)
+                {
+                    if (czasWyciszeniaMuzykiPoPrzegranej <= 0f)
+                    {
+                        muzykaPoziomu.Stop();
+                    }
+                    else
+                    {
+                        float tempoWyciszenia = Mathf.Max(0.01f, bazowaGlosnoscMuzyki) / czasWyciszeniaMuzykiPoPrzegranej;
+                        muzykaPoziomu.volume = Mathf.MoveTowards(muzykaPoziomu.volume, 0f, tempoWyciszenia * Time.unscaledDeltaTime);
+
+                        if (muzykaPoziomu.volume <= 0.001f)
+                        {
+                            muzykaPoziomu.volume = 0f;
+                            muzykaPoziomu.Stop();
+                        }
+                    }
+                }
+            }
+            else
+            {
+                muzykaPoziomu.pitch = Mathf.Lerp(muzykaPoziomu.pitch, 1f, Time.deltaTime * 4f);
+            }
         }
 
         if (czasBaneraPoziomu > 0f) czasBaneraPoziomu = Mathf.Max(0f, czasBaneraPoziomu - Time.deltaTime);
@@ -389,9 +555,19 @@ public class GeneratorPodloza : MonoBehaviour
 
             staryKafelek.DezaktywujWszystkiePrzeszkody();
             staryKafelek.gameObject.SetActive(false);
-            pulaNieaktywnych.Add(staryKafelek);
 
-            KafelekPlatformy nowyKafelek = PobierzLosowyKafelekZPuli();
+            if (indeksWariantuKafelka.TryGetValue(staryKafelek, out int indeksStarego))
+            {
+                puleWariantow[indeksStarego].Add(staryKafelek);
+            }
+
+            if (wygenerowaneKafelki.Count == 0)
+            {
+                break;
+            }
+
+            int indeksNowego = WybierzKolejnyIndeksWariantu(false);
+            KafelekPlatformy nowyKafelek = PobierzKafelekWariantu(indeksNowego);
             if (nowyKafelek == null)
             {
                 break;
@@ -637,6 +813,16 @@ public class GeneratorPodloza : MonoBehaviour
         GUI.DrawTexture(new Rect(wirtualnaSzerokosc - 564f, 24f, 540f, 56f), tloHud);
         GUI.Label(new Rect(wirtualnaSzerokosc - 544f, 24f, 500f, 56f),
             "Strzal: LPM / F / Shift   |   Lot: Spacja / Ctrl", stylPodpowiedzi);
+
+        if (Gracz.instancja != null && Gracz.instancja.CzyKolizjeWylaczone())
+        {
+            GUI.DrawTexture(new Rect(wirtualnaSzerokosc - 494f, 88f, 470f, 42f), tloHud);
+            Color poprzedniKolor = stylPodpowiedzi.normal.textColor;
+            stylPodpowiedzi.normal.textColor = new Color(1f, 0.45f, 0.35f);
+            GUI.Label(new Rect(wirtualnaSzerokosc - 474f, 88f, 434f, 42f),
+                "TRYB TESTU: KOLIZJE WYLACZONE (K)", stylPodpowiedzi);
+            stylPodpowiedzi.normal.textColor = poprzedniKolor;
+        }
 
         if (czasBaneraPoziomu > 0f && !graSkonczona && graRozpoczeta && !string.IsNullOrEmpty(nazwaPoziomu))
         {

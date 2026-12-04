@@ -16,15 +16,15 @@
     * Transform (localPos:(0.00, 3.00, 0.00))
     * Light
     * UniversalAdditionalLightData
-- Canvas [Layer:UI] [Scale:(0.62, 0.62, 0.62)]
-    * Transform (localPos:(538.33, 379.17, 0.00))
+- Canvas [Layer:UI] [Scale:(0.30, 0.30, 0.30)]
+    * Transform (localPos:(283.25, 159.50, 0.00))
     * Canvas
     * CanvasScaler
     * GraphicRaycaster
   - Panel [Layer:UI]
       * CanvasRenderer
       * Image
-    - RawImage [Layer:UI] [Scale:(1.40, 1.40, 1.40)]
+    - RawImage [Layer:UI]
         * CanvasRenderer
         * RawImage
     - Button [Layer:UI]
@@ -48,6 +48,9 @@
       - Text (TMP) [Layer:UI]
           * CanvasRenderer
           * TextMeshProUGUI
+  - RawImage [Layer:UI]
+      * CanvasRenderer
+      * RawImage
 - EventSystem
     * Transform (localPos:(0.00, 0.00, 0.00))
     * EventSystem
@@ -78,6 +81,9 @@
         liczbaWstepnychKafelkow = 15
         kafelkiBezPrzeszkod = 3
         coIleBezpiecznyKafelek = 6
+        domyslnyCzasZwolnienia = 5
+        mnoznikZwolnienia = 0,5
+        muzykaPoziomu = None
         progWynikuDoZmianySceny = 1000
         nazwaKolejnejSceny = "Platforma2"
         nazwaPoziomu = "POZIOM 1"
@@ -86,7 +92,7 @@
         maksDodatkoweFOV = 12
         wlaczWstrzasKamery = True
 - StartPoint
-    * Transform (localPos:(0.00, -2.00, -20.00))
+    * Transform (localPos:(0.00, -1.00, -20.00))
 - Gracz
     * Transform (localPos:(0.00, 0.00, 0.00))
     * Rigidbody (Gravity:False, Kinematic:False)
@@ -174,17 +180,17 @@
     * Transform (localPos:(0.00, 3.00, 0.00))
     * Light
     * UniversalAdditionalLightData
-- Canvas [Layer:UI] [Scale:(0.63, 0.63, 0.63)]
-    * Transform (localPos:(538.33, 379.17, 0.00))
+- Canvas [Layer:UI] [Scale:(0.30, 0.30, 0.30)]
+    * Transform (localPos:(283.25, 159.50, 0.00))
     * Canvas
     * CanvasScaler
     * GraphicRaycaster
   - Panel [Layer:UI]
       * CanvasRenderer
       * Image
-    - Text (TMP) [Layer:UI]
+    - RawImage [Layer:UI]
         * CanvasRenderer
-        * TextMeshProUGUI
+        * RawImage
     - Text (TMP) [Layer:UI]
         * CanvasRenderer
         * TextMeshProUGUI
@@ -216,14 +222,17 @@
 - Global Volume
     * Transform (localPos:(0.00, 0.00, 0.00))
     * Volume
-- Canvas [Layer:UI] [Scale:(0.63, 0.63, 0.63)]
-    * Transform (localPos:(538.33, 379.17, 0.00))
+- Canvas [Layer:UI] [Scale:(0.30, 0.30, 0.30)]
+    * Transform (localPos:(283.25, 159.50, 0.00))
     * Canvas
     * CanvasScaler
     * GraphicRaycaster
   - Panel [Layer:UI]
       * CanvasRenderer
       * Image
+    - RawImage [Layer:UI]
+        * CanvasRenderer
+        * RawImage
     - Button [Layer:UI]
         * CanvasRenderer
         * Image
@@ -271,6 +280,9 @@
         liczbaWstepnychKafelkow = 15
         kafelkiBezPrzeszkod = 3
         coIleBezpiecznyKafelek = 6
+        domyslnyCzasZwolnienia = 5
+        mnoznikZwolnienia = 0,5
+        muzykaPoziomu = None
         progWynikuDoZmianySceny = 1000
         nazwaKolejnejSceny = "Platforma3"
         nazwaPoziomu = "POZIOM 2"
@@ -279,7 +291,7 @@
         maksDodatkoweFOV = 12
         wlaczWstrzasKamery = True
 - StartPoint
-    * Transform (localPos:(0.00, -2.00, -30.00))
+    * Transform (localPos:(0.00, -1.00, -30.00))
 - Gracz
     * Transform (localPos:(0.00, 0.00, 0.00))
     * Rigidbody (Gravity:False, Kinematic:False)
@@ -402,6 +414,9 @@
         liczbaWstepnychKafelkow = 15
         kafelkiBezPrzeszkod = 3
         coIleBezpiecznyKafelek = 6
+        domyslnyCzasZwolnienia = 5
+        mnoznikZwolnienia = 0,5
+        muzykaPoziomu = None
         progWynikuDoZmianySceny = 1000
         nazwaKolejnejSceny = "TheEnd"
         nazwaPoziomu = "POZIOM 3"
@@ -410,7 +425,7 @@
         maksDodatkoweFOV = 12
         wlaczWstrzasKamery = True
 - StartPoint
-    * Transform (localPos:(0.00, -2.00, -30.00))
+    * Transform (localPos:(0.00, -1.00, -30.00))
 - Gracz
     * Transform (localPos:(0.00, 0.00, 0.00))
     * Rigidbody (Gravity:False, Kinematic:False)
@@ -510,11 +525,13 @@
     * KafelekPlatformy:
         punktStartowy = StartPoint (Transform)
         punktKoncowy = EndPoint (Transform)
-        przeszkody = [5: Przeszkoda1 (GameObject), Przeszkoda2 (GameObject), Przeszkoda3 (GameObject), Przeszkoda4 (GameObject), Przeszkoda5 (GameObject)]
+        przeszkody = [6: Przeszkoda1 (GameObject), Przeszkoda2 (GameObject), Przeszkoda3 (GameObject), Przeszkoda4 (GameObject), Przeszkoda5 (GameObject), Przeszkoda5 (GameObject)]
         celeZniszczalne = [1: CelZniszczalny (ZniszczalnaPrzeszkoda)]
         monety = [1: Moneta (Moneta)]
         powerUpy = []
         dekoracjeBoczne = []
+        pozwalajNaOdbicieLustrzane = True
+        szansaNaOdbicieLustrzane = 0,5
         szansaNaPrzeszkode = 0,85
         szansaNaCelZniszczalny = 0,7
         szansaNaMonete = 0,45
@@ -535,25 +552,29 @@
     - Cube [Tag:Finish] [Scale:(5.07, 1.00, 1.00)]
         * MeshFilter
         * MeshRenderer
-        * BoxCollider (Solid DISABLED)
-        * MeshCollider (Solid)
+        * BoxCollider (Solid)
+        * MeshCollider (Solid DISABLED)
   - Przeszkoda3
     - Cube [Tag:Finish] [Scale:(1.00, 3.94, 1.00)]
         * MeshFilter
         * MeshRenderer
-        * BoxCollider (Solid DISABLED)
-        * MeshCollider (Solid)
+        * BoxCollider (Solid)
+        * MeshCollider (Solid DISABLED)
   - Przeszkoda4
     - Cube [Tag:Finish] [Scale:(1.00, 13.75, 1.00)]
         * MeshFilter
         * MeshRenderer
-        * BoxCollider (Solid DISABLED)
-        * MeshCollider (Solid)
+        * BoxCollider (Solid)
+        * MeshCollider (Solid DISABLED)
   - Przeszkoda5
     - Cube [Tag:Finish] [Scale:(1.79, 2.04, 1.00)]
         * MeshFilter
         * MeshRenderer
-        * BoxCollider (Solid DISABLED)
+        * BoxCollider (Solid)
+        * MeshCollider (Solid DISABLED)
+    - wall_002 [Tag:Finish] [Scale:(1.00, 1.00, -4.16)]
+        * MeshFilter
+        * MeshRenderer
         * MeshCollider (Solid)
   - StartPoint
   - EndPoint
@@ -568,6 +589,11 @@
           zasiegRuchu = 2,5
           zasiegRuchuY = 0
           losowaPozycjaStartowa = True
+          szansaPodwojnePunkty = 0,35
+          szansaZwolnienie = 0,3
+          szansaBanka = 0,15
+          czasZwolnienia = 5
+          czasBanki = 10
           efektZniszczenia = None
           efektTrafienia = None
           dzwiekZniszczenia = None
@@ -580,6 +606,42 @@
           punkty = 100
           predkoscObrotu = 150
           zakresX = 3,2
+          szansaPodwojnePunkty = 0,25
+          szansaZwolnienie = 0,25
+          szansaBanka = 0,1
+          czasZwolnienia = 5
+          czasBanki = 10
+  - Plane [Scale:(6.54, 1.00, 8.04)]
+      * MeshFilter
+      * MeshRenderer
+      * MeshCollider (Solid)
+  - SP_Planet [Scale:(0.38, 0.38, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (3) [Scale:(0.38, 0.38, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (2) [Scale:(0.38, 0.38, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (4) [Scale:(0.38, 0.38, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (5) [Scale:(0.38, 0.38, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (1) [Scale:(1.00, 0.59, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - switch_008 [Scale:(8.66, 1.00, 4.04)]
+      * MeshFilter
+      * MeshRenderer
+  - object_013 [Scale:(0.78, 6.14, 2.03)]
+      * MeshFilter
+      * MeshRenderer
+  - object_005 [Scale:(2.00, 4.53, 4.21)]
+      * MeshFilter
+      * MeshRenderer
 
 --- PREFAB: Assets/Prefabs/NaszKafelek2.prefab ---
 - NaszKafelek2
@@ -587,19 +649,21 @@
     * KafelekPlatformy:
         punktStartowy = StartPoint (Transform)
         punktKoncowy = EndPoint (Transform)
-        przeszkody = [3: Przeszkoda1 (GameObject), Przeszkoda2 (GameObject), Przeszkoda3 (GameObject)]
+        przeszkody = [4: Przeszkoda1 (GameObject), Przeszkoda2 (GameObject), Przeszkoda3 (GameObject), Przeszkoda3 (GameObject)]
         celeZniszczalne = [1: CelZniszczalny (ZniszczalnaPrzeszkoda)]
         monety = [1: Moneta (Moneta)]
         powerUpy = []
         dekoracjeBoczne = []
-        szansaNaPrzeszkode = 0,85
-        szansaNaCelZniszczalny = 0,7
+        pozwalajNaOdbicieLustrzane = True
+        szansaNaOdbicieLustrzane = 0,5
+        szansaNaPrzeszkode = 0,57
+        szansaNaCelZniszczalny = 0,38
         szansaNaMonete = 0,45
         szansaNaPowerUp = 0,12
         maksMonetNaKafelku = 2
         minDekoracji = 1
         maxDekoracji = 3
-  - Cube [Scale:(8.24, 0.90, 40.00)]
+  - Cube [Scale:(9.96, 0.90, 40.00)]
       * MeshFilter
       * MeshRenderer
       * BoxCollider (Solid)
@@ -616,13 +680,18 @@
         * BoxCollider (Solid DISABLED)
         * MeshCollider (Solid)
   - Przeszkoda3
-    - SP_Mountain02 [Tag:Finish] [Scale:(0.42, 0.78, 1.00)]
+    - SP_Mountain02 [Tag:Finish] [Scale:(0.42, 1.80, 1.00)]
         * MeshFilter
         * MeshRenderer
         * MeshCollider (Solid)
+  - Przeszkoda4
+    - Cube [Scale:(1.00, 2.86, 1.00)]
+        * MeshFilter
+        * MeshRenderer
+        * BoxCollider (Solid)
   - StartPoint
   - EndPoint
-  - CelZniszczalny [Tag:Finish] [Scale:(1.40, 1.40, 1.40)]
+  - CelZniszczalny [Tag:Finish] [Scale:(1.15, 1.40, 1.40)]
       * MeshFilter
       * MeshRenderer
       * BoxCollider (Solid)
@@ -633,6 +702,11 @@
           zasiegRuchu = 2,5
           zasiegRuchuY = 0,8
           losowaPozycjaStartowa = True
+          szansaPodwojnePunkty = 0,35
+          szansaZwolnienie = 0,3
+          szansaBanka = 0,15
+          czasZwolnienia = 5
+          czasBanki = 10
           efektZniszczenia = None
           efektTrafienia = None
           dzwiekZniszczenia = None
@@ -645,430 +719,91 @@
           punkty = 100
           predkoscObrotu = 150
           zakresX = 3,2
-  - Space_Forest
-    - Cloner
-        * MeshFilter
-        * MeshRenderer
-    - Cloner_1
-        * MeshFilter
-        * MeshRenderer
-    - Crystal [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_1 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_18
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_1_9
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_3
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_3
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_3
-        * MeshFilter
-        * MeshRenderer
-    - Null_1
-        * MeshFilter
-        * MeshRenderer
-    - Null_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_1
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_6
-        * MeshFilter
-        * MeshRenderer
-    - Rock_1
-        * MeshFilter
-        * MeshRenderer
-    - Rock_9
-        * MeshFilter
-        * MeshRenderer
-    - Tree_1
-        * MeshFilter
-        * MeshRenderer
-    - Tree_2_21
-        * MeshFilter
-        * MeshRenderer
-    - Tree_3
-        * MeshFilter
-        * MeshRenderer
-  - Space_Forest (1)
-    - Cloner
-        * MeshFilter
-        * MeshRenderer
-    - Cloner_1
-        * MeshFilter
-        * MeshRenderer
-    - Crystal [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_1 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_18
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_1_9
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_3
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_3
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_3
-        * MeshFilter
-        * MeshRenderer
-    - Null_1
-        * MeshFilter
-        * MeshRenderer
-    - Null_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_1
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_6
-        * MeshFilter
-        * MeshRenderer
-    - Rock_1
-        * MeshFilter
-        * MeshRenderer
-    - Rock_9
-        * MeshFilter
-        * MeshRenderer
-    - Tree_1
-        * MeshFilter
-        * MeshRenderer
-    - Tree_2_21
-        * MeshFilter
-        * MeshRenderer
-    - Tree_3
-        * MeshFilter
-        * MeshRenderer
-  - Space_Forest (2)
-    - Cloner
-        * MeshFilter
-        * MeshRenderer
-    - Cloner_1
-        * MeshFilter
-        * MeshRenderer
-    - Crystal [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_1 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_18
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_1_9
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_3
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_3
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_3
-        * MeshFilter
-        * MeshRenderer
-    - Null_1
-        * MeshFilter
-        * MeshRenderer
-    - Null_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_1
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_6
-        * MeshFilter
-        * MeshRenderer
-    - Rock_1
-        * MeshFilter
-        * MeshRenderer
-    - Rock_9
-        * MeshFilter
-        * MeshRenderer
-    - Tree_1
-        * MeshFilter
-        * MeshRenderer
-    - Tree_2_21
-        * MeshFilter
-        * MeshRenderer
-    - Tree_3
-        * MeshFilter
-        * MeshRenderer
-  - Space_Forest (3)
-    - Cloner
-        * MeshFilter
-        * MeshRenderer
-    - Cloner_1
-        * MeshFilter
-        * MeshRenderer
-    - Crystal [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_1 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Crystal_2_2 [Scale:(1.00, 1.16, 1.00)]
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Cylinder_18
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1
-        * MeshFilter
-        * MeshRenderer
-    - FirstFloorLeft_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_1_9
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Ground_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Ground_3
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4
-        * MeshFilter
-        * MeshRenderer
-    - Ground_4_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_1_3
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_1
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_2_2
-        * MeshFilter
-        * MeshRenderer
-    - Landscape_3
-        * MeshFilter
-        * MeshRenderer
-    - Null_1
-        * MeshFilter
-        * MeshRenderer
-    - Null_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_1
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_2
-        * MeshFilter
-        * MeshRenderer
-    - Pyramid_6
-        * MeshFilter
-        * MeshRenderer
-    - Rock_1
-        * MeshFilter
-        * MeshRenderer
-    - Rock_9
-        * MeshFilter
-        * MeshRenderer
-    - Tree_1
-        * MeshFilter
-        * MeshRenderer
-    - Tree_2_21
-        * MeshFilter
-        * MeshRenderer
-    - Tree_3
-        * MeshFilter
-        * MeshRenderer
+          szansaPodwojnePunkty = 0,25
+          szansaZwolnienie = 0,25
+          szansaBanka = 0,1
+          czasZwolnienia = 5
+          czasBanki = 10
+  - barrel_005
+      * MeshFilter
+      * MeshRenderer
+  - item_001
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 (8) [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 (1) [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 (9) [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 (2) [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 (10) [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 (3) [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock02 (11) [Scale:(4.01, 5.69, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock06 [Scale:(3.50, 2.47, 16.69)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Ground01 [Scale:(9.38, 1.00, 11.90)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Crystal02
+      * MeshFilter
+      * MeshRenderer
+  - SP_Tree02
+      * MeshFilter
+      * MeshRenderer
+  - SP_Plant04 [Scale:(2.49, 3.94, 2.79)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Tree03
+      * MeshFilter
+      * MeshRenderer
+  - SP_Tree02 (1)
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock08
+      * MeshFilter
+      * MeshRenderer
+  - SP_Rock06 (1)
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet
+      * MeshFilter
+      * MeshRenderer
+  - SP_Plant07
+      * MeshFilter
+      * MeshRenderer
+  - StarSparrow_Engine [Scale:(1.00, 1.52, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+    - Collider
+        * CapsuleCollider (Solid)
+  - object_021 [Scale:(1.00, 3.23, 1.00)]
+      * MeshFilter
+      * MeshRenderer
+  - laser-spin [Scale:(1.06, 10.02, 1.06)]
+      * MeshFilter
+      * MeshRenderer
+    - laser-spin_001
+        * MeshFilter
+        * MeshRenderer
+  - item_023 [Scale:(1.49, 5.33, 1.00)]
+      * MeshFilter
+      * MeshRenderer
 
 --- PREFAB: Assets/Prefabs/NaszKafelek3.prefab ---
 - NaszKafelek3
@@ -1081,10 +816,12 @@
         monety = [1: Moneta (Moneta)]
         powerUpy = []
         dekoracjeBoczne = []
-        szansaNaPrzeszkode = 0,85
-        szansaNaCelZniszczalny = 0,7
+        pozwalajNaOdbicieLustrzane = True
+        szansaNaOdbicieLustrzane = 0,5
+        szansaNaPrzeszkode = 0,54
+        szansaNaCelZniszczalny = 0,58
         szansaNaMonete = 0,45
-        szansaNaPowerUp = 0,12
+        szansaNaPowerUp = 0,23
         maksMonetNaKafelku = 2
         minDekoracji = 1
         maxDekoracji = 3
@@ -1104,6 +841,10 @@
         * BoxCollider (Solid)
   - Przeszkoda3
     - Cube [Tag:Finish] [Scale:(1.50, 13.75, 1.50)]
+        * MeshFilter
+        * MeshRenderer
+        * BoxCollider (Solid)
+    - Cube (1) [Tag:Finish] [Scale:(1.50, 13.75, 1.50)]
         * MeshFilter
         * MeshRenderer
         * BoxCollider (Solid)
@@ -1129,6 +870,11 @@
           zasiegRuchu = 2,5
           zasiegRuchuY = 1,2
           losowaPozycjaStartowa = True
+          szansaPodwojnePunkty = 0,35
+          szansaZwolnienie = 0,3
+          szansaBanka = 0,15
+          czasZwolnienia = 5
+          czasBanki = 10
           efektZniszczenia = None
           efektTrafienia = None
           dzwiekZniszczenia = None
@@ -1141,9 +887,50 @@
           punkty = 100
           predkoscObrotu = 150
           zakresX = 3,2
+          szansaPodwojnePunkty = 0,25
+          szansaZwolnienie = 0,25
+          szansaBanka = 0,1
+          czasZwolnienia = 5
+          czasBanki = 10
+  - SP_Planet [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (1) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (2) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (3) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (5) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (10) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (11) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (12) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (9) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - SP_Planet (8) [Scale:(0.50, 0.50, 0.20)]
+      * MeshFilter
+      * MeshRenderer
+  - ring [Scale:(6.00, 6.00, 6.00)]
+      * MeshFilter
+      * MeshRenderer
+  - object_008 [Tag:Finish] [Scale:(1.00, 3.45, 1.00)]
+      * MeshFilter
+      * MeshRenderer
 
 --- PREFAB: Assets/Prefabs/Pocisk.prefab ---
-- Pocisk [Scale:(0.30, 0.30, 0.80)]
+- Pocisk [Scale:(0.20, 0.20, 0.80)]
     * Transform (localPos:(0.00, 0.00, 0.00))
     * MeshFilter
     * MeshRenderer

@@ -495,12 +495,21 @@ MonoBehaviour:
   kameraGlowne: {fileID: 624823753}
   punktStartowy: {fileID: 1476314736}
   prefabKafelka: {fileID: 3423984962767933794, guid: c08091bbdefbe3a478f1a09ac3400f01, type: 3}
-  prefabyKafelkow: []
+  prefabyKafelkow:
+  - {fileID: 5386672754329256272, guid: 2a04d06b46e0ad94aabffff24b12b8c2, type: 3}
+  - {fileID: 3095883448788626976, guid: b4e26f693d8d6de4ebbb494b780c5251, type: 3}
+  trybDoboruKafelkow: 0
+  minKafelkowMiedzyZmianami: 3
+  maxKafelkowMiedzyZmianami: 5
+  unikajPowtorzenPodRzad: 1
   predkoscRuchu: 44
   maksPredkoscRuchu: 70
   liczbaWstepnychKafelkow: 15
   kafelkiBezPrzeszkod: 3
   coIleBezpiecznyKafelek: 6
+  domyslnyCzasZwolnienia: 5
+  mnoznikZwolnienia: 0.5
+  muzykaPoziomu: {fileID: 0}
   progWynikuDoZmianySceny: 1000
   nazwaKolejnejSceny: Platforma3
   nazwaPoziomu: POZIOM 2
@@ -767,6 +776,7 @@ MonoBehaviour:
   dzwiekStrzalu: {fileID: 0}
   dzwiekKolizji: {fileID: 0}
   dzwiekTarczy: {fileID: 0}
+  wylaczKolizje: 0
 --- !u!54 &1938914260
 Rigidbody:
   m_ObjectHideFlags: 0

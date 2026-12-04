@@ -6,6 +6,12 @@ public class DebugPrzelacznikPoziomow : MonoBehaviour
 {
     static bool komunikatWypisany = false;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetujStatyki()
+    {
+        komunikatWypisany = false;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Zainicjuj()
     {
@@ -19,7 +25,7 @@ public class DebugPrzelacznikPoziomow : MonoBehaviour
         if (!komunikatWypisany)
         {
             komunikatWypisany = true;
-            Debug.Log("[Test Scen] Klawisze: F1=Platforma1 | F2=Platforma2 | F3=Platforma3 | F4=TheEnd | F5=Menu | F6=Instrukcja | R=Restart poziomu");
+            Debug.Log("[Test Scen] Klawisze: F1=Platforma1 | F2=Platforma2 | F3=Platforma3 | F4=TheEnd | F5=Menu | F6=Instrukcja | R=Restart poziomu | K=Wlacz/Wylacz kolizje");
         }
     }
 
@@ -35,6 +41,12 @@ public class DebugPrzelacznikPoziomow : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.R))
         {
             Przejdz(SceneManager.GetActiveScene().name);
+        }
+
+        if (Input.GetKeyDown(KeyCode.K))
+        {
+            Gracz.PrzelaczGlobalneKolizje();
+            Debug.Log("[Test Scen] Kolizje: " + (Gracz.trybBezKolizjiGlobalny ? "WYLACZONE" : "WLACZONE"));
         }
     }
 

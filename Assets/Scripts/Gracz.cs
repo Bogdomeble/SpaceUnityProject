@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 public class Gracz : MonoBehaviour
 {
     public static Gracz instancja;
+    public static bool trybBezKolizjiGlobalny = false;
 
     [Header("Ruch i sterowanie")]
     public float predkoscPozioma = 9f;
@@ -40,7 +41,12 @@ public class Gracz : MonoBehaviour
     public AudioClip dzwiekKolizji;
     public AudioClip dzwiekTarczy;
 
+    [Header("Testowanie poziomow")]
+    [Tooltip("Wylacza kolizje z przeszkodami w tej scenie (klawisz K wylacza globalnie na wszystkich poziomach)")]
+    public bool wylaczKolizje = false;
+
     Rigidbody rigidbodyGracza;
+    BoxCollider glownyCollider;
     Vector3 pozycjaStartowa;
     Quaternion bazowaRotacjaModelu = Quaternion.identity;
 
@@ -55,6 +61,35 @@ public class Gracz : MonoBehaviour
     float czasPodwojnegoStrzalu = 0f;
     float czasEfektuZwolnienia = 0f;
     float czasEfektu2X = 0f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetujStatykiGracza()
+    {
+        instancja = null;
+        trybBezKolizjiGlobalny = false;
+    }
+
+    public bool CzyKolizjeWylaczone()
+    {
+        return wylaczKolizje || trybBezKolizjiGlobalny;
+    }
+
+    public static void PrzelaczGlobalneKolizje()
+    {
+        trybBezKolizjiGlobalny = !trybBezKolizjiGlobalny;
+        if (instancja != null)
+        {
+            instancja.ZastosujStanKolizji();
+        }
+    }
+
+    public void ZastosujStanKolizji()
+    {
+        if (glownyCollider != null)
+        {
+            glownyCollider.isTrigger = CzyKolizjeWylaczone();
+        }
+    }
 
     void Awake()
     {
@@ -74,9 +109,10 @@ public class Gracz : MonoBehaviour
             bazowaRotacjaModelu = modelStatku.localRotation;
         }
 
-        BoxCollider glownyCollider = GetComponent<BoxCollider>();
+        glownyCollider = GetComponent<BoxCollider>();
         glownyCollider.center = new Vector3(0f, 0.05f, -0.2f);
         glownyCollider.size = new Vector3(1.8f, 0.5f, 2.2f);
+        ZastosujStanKolizji();
 
         Collider[] kolizjeDzieci = GetComponentsInChildren<Collider>();
         foreach (Collider col in kolizjeDzieci)
@@ -189,6 +225,11 @@ public class Gracz : MonoBehaviour
 
     void Update()
     {
+        if (glownyCollider != null && glownyCollider.isTrigger != CzyKolizjeWylaczone())
+        {
+            ZastosujStanKolizji();
+        }
+
         AktualizujTimeryBonusow();
 
         if (GeneratorPodloza.instancja != null && !GeneratorPodloza.instancja.CzyGraAktywna())
@@ -224,7 +265,7 @@ public class Gracz : MonoBehaviour
         OgraniczPozycjeGracza();
         AktualizujPrzechylModelu(ruchPoziomy, ruchPionowy);
 
-        if (transform.position.y < -10f && GeneratorPodloza.instancja != null)
+        if (!CzyKolizjeWylaczone() && transform.position.y < -10f && GeneratorPodloza.instancja != null)
         {
             GeneratorPodloza.instancja.graSkonczona = true;
         }
@@ -419,6 +460,11 @@ public class Gracz : MonoBehaviour
 
     void ObsluzKolizjeZPrzeszkoda(GameObject obiekt)
     {
+        if (CzyKolizjeWylaczone())
+        {
+            return;
+        }
+
         if (GeneratorPodloza.instancja == null ||
             GeneratorPodloza.instancja.graSkonczona ||
             !obiekt.CompareTag("Finish"))

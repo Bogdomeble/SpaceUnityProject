@@ -519,6 +519,8 @@ MonoBehaviour:
   - {fileID: 914000000000000002}
   powerUpy: []
   dekoracjeBoczne: []
+  pozwalajNaOdbicieLustrzane: 0
+  szansaNaOdbicieLustrzane: 0.5
   szansaNaPrzeszkode: 0.85
   szansaNaCelZniszczalny: 0.7
   szansaNaMonete: 0.45
